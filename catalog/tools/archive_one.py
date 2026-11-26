@@ -6,13 +6,15 @@
     python catalog/tools/archive_one.py KA-2601 --dry-run   # 只看会怎么改，不动文件
 
 规则：
-    第 1 张（按修改时间）-> assets/images/<款号>/main.<ext>
-    第 2 张            -> assets/images/<款号>/detail.<ext>
+    文件名编号小的（没有编号算 0）-> assets/images/<款号>/main.<ext>
+    编号大的                        -> detail.<ext>
+    编号相同则按修改时间，先下载的当 main
     台账：生成张数 +2，可用张数 = 2，归档文件 = main + detail
 """
 import argparse
 import csv
 import os
+import re
 import shutil
 import sys
 from datetime import datetime
@@ -39,8 +41,14 @@ def pick_images():
         p = os.path.join(INBOX, n)
         if os.path.isfile(p) and os.path.splitext(n)[1].lower() in EXTS:
             out.append(p)
-    out.sort(key=lambda p: os.path.getmtime(p))
+    out.sort(key=lambda p: (_seq_no(p), os.path.getmtime(p)))
     return out
+
+
+def _seq_no(path):
+    """取文件名里最后一个括号编号；没有编号按 0 算（最小，当 main）。"""
+    m = re.search(r"\((\d+)\)", os.path.basename(path))
+    return int(m.group(1)) if m else 0
 
 
 def main():
