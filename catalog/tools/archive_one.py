@@ -34,8 +34,7 @@ def load_codes():
 
 
 def pick_images():
-    if not os.path.isdir(INBOX):
-        sys.exit("中转目录不存在: " + INBOX)
+    os.makedirs(INBOX, exist_ok=True)
     out = []
     for n in os.listdir(INBOX):
         p = os.path.join(INBOX, n)
