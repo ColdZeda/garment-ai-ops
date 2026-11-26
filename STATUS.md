@@ -4,25 +4,26 @@
 
 ## 现在在哪
 
-**M0 骨架完成，还没有任何项目代码。**
+**M1 `catalog` 完成，M2 未开始。** 还没有任何代码（`pipeline` 在 M3）。
 
 - 仓库：`E:\projects\garment-ai-ops\repo`，本地 git，**无远端**
-- 已就位：15 个目录、`AGENTS.md`、`STATUS.md`、`README.md`、`TOOLS.md`（骨架）、`LICENSE`、`NOTICE`、`.gitignore`、`docs/`（plan / plan-changes / handoff / candidates / phases/m0.md）、8 个子项目占位 README
-- 定案快照：`..\archive\final-plan-20261126.md`（只读），此后只看 `docs/plan.md`
-- 代码与数据：**都还没有**（M1 起）
+- `catalog/` 七个文件齐：`spu.csv`(30) / `sku.csv`(450) / `size-chart.csv`(30 行) / `faq.md`(25) / `policy.md`(10) / `DATA-CARD.md` / `image-prompts.md`(30 份)
+- 商品图 **60 张**已归档 `..\assets\images\<款号>\`，冻结 tag **`image-v1`**；台账 30 行、可用率 100%；清单 `catalog/image-manifest.csv`
+- 定案快照 `..\archive\final-plan-20261126.md`（只读），此后只看 `docs/plan.md`
+- 阶段记录：`docs/phases/m0.md`、`m1.md`
 
 ## 下一步
 
-**M1 `catalog`**。顺序：`spu.csv`(30) → `sku.csv`(450，无重复码) → `size-chart.csv` → `faq.md`(25) / `policy.md`(10) / `DATA-CARD.md` / `image-prompts.md` → 出图落 `..\assets\images\` + `image-log.xlsx`。
+**M2 `prompts` v1**：8 个场景文件 `01-title.md` … `08-review-reply.md`，每份含变量表、输出 schema、负面清单、品类分支规则，外加 `CHANGELOG.md`。
 
 ## 卡点
 
-- **生图工具未定** → 卡 M1 收尾（图片与出图台账）
-- **模型 key 与单价未给** → 放 `E:\1security\garment-ai-ops\llm.env`（变量表见 `.env.example`）；卡 M3 的真实调用，不卡 M1/M2
-- **第二路可比模型未定** → `TOOLS.md` 只能填一路，构不成选型对比
+- **模型 key 与单价未给** → 放 `E:\1security\garment-ai-ops\llm.env`（变量表见 `.env.example`）；卡 M3 的真实调用，不卡 M2
+- **第二路可比模型未定** → `TOOLS.md` §1（文案模型）还没法定，只能记一路
 
 ## 未验证 / 已知边界
 
-- M0 没有跑过任何代码，无测试、无 CI、无远端、无部署
-- `cs-kb` 能否在本机 8081 起起来，**尚未验证**（M6 前先做启动检查）
-- `TOOLS.md` 里一个实测数字都没有，全是待测项
+- 无代码、无测试、无 CI、无远端、无部署
+- 30 款商品图**未逐张核对属性**（只抽看 KA-2601 / CO-2601）
+- `cs-kb` 能否在本机 8081 起起来：**未验证**（M6 前先做启动检查）
+- `TOOLS.md` §1 全是"待测"，§2 生图已有实测
