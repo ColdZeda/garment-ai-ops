@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# 本机环境与密钥（密钥本体在 E:\1security，这里只挡误提交）
+.env
+.env.local
+
+# 产线临时产物
+out.xlsx
+*.log
+
+# 编辑器与临时草稿
+.vscode/
+.idea/
+.scratch/
+
+# 注：assets\ 与 archive\ 在仓库之外，天然不进 git，无需在此排除。
+# 注：eval\ 与 catalog\ 下的 .csv/.xlsx 是证据，必须进 git，不要加进来。

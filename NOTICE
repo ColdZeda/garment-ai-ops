@@ -1,0 +1,30 @@
+garment-ai-ops
+Copyright 2026 ColdZeda
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+===============================================================================
+
+第三方代码与数据说明
+
+1. 本仓库不包含任何第三方代码，所有代码为本项目原创。
+
+2. 设计思路上参考过若干外部项目（失败降级、种子数据组织、模型调用的中间层写法），
+   但**未复制其代码、未包含其文件**。按 Apache-2.0 §4 无需附加修改声明。
+
+3. 商品、库存、订单、FAQ、政策、尺码表等数据均为**自建样例**：结构参照真实服装电商，
+   内容虚构，不来自也不代表任何真实商家。详见 `catalog/DATA-CARD.md`。
+
+4. 客服知识库（`cs-kb`）复用本项目作者已有的问答服务作为**运行实例**，用于评测语料与
+   回答质量。该服务不在本仓库内，也不随本仓库分发；本仓库只包含语料、测试集、
+   评测结果与接入方案。
