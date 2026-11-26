@@ -1,0 +1,4 @@
+# 只装这三个。模型调用用标准库 urllib，不引入 SDK，少一层版本坑。
+python-dotenv>=1.0
+PyYAML>=6.0
+openpyxl>=3.1
