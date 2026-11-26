@@ -18,7 +18,7 @@
 **M3 `pipeline`**：CLI `python -m pipeline run --input catalog/spu.csv --out out.xlsx`。
 顺序：读题 + `export-map.yaml` → 模板渲染与变量替换 → 模型调用（重试/并发/限流）→ Excel 输出与成本列 → 断网重跑对账。
 
-**M3 需要模型 key**（`E:\1security\garment-ai-ops\llm.env`），没有 key 只能先写骨架、跑 mock。
+**M3 需要模型 key**（工作区根目录的 `llm.env`），没有 key 只能先写骨架、跑 mock。
 
 ## 卡点
 

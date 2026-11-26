@@ -1,4 +1,4 @@
-﻿# handoff — 中途接续点
+# handoff — 中途接续点
 
 > 接手第一步：读 `../AGENTS.md` → `../STATUS.md` → 本文件。
 > 本文件只记"这一轮停在哪"，**滚动覆盖**，不追加历史；详细过程进 `phases/mN.md`。
@@ -23,7 +23,7 @@ M3 开工：先写 `repo/pipeline/README.md` 与 `export-map.yaml`，再写 CLI 
 ## 未验证 / 待确认
 
 - **`prompts` v1 一次都没实测过**（要等 M3）
-- 模型 key 与单价未给 → `.env.example` 已定变量名，文件放 `E:\1security\garment-ai-ops\llm.env`
+- 模型 key 与单价未给 → `.env.example` 已定变量名，文件放**工作区根目录** `llm.env`
 - 第二路可比模型未定（卡 `TOOLS.md` §1）
 - 30 款商品图未逐张核对；`cs-kb` 的 8081 未验证
 

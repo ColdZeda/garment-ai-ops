@@ -86,3 +86,21 @@
 - 我们的容器用 `gk-` 前缀、项目名 `garment-kb`，在 `docker compose ls` 里是独立一栏，卷名为 `garment-kb_gk_pgdata`
 
 **待确认（M6 开工第一件事，只读不改）**：镜像需要的环境变量名、灌库入口（HTTP 接口还是 CLI）、健康检查路径、嵌入模型是否依赖外部 API key。来源限他的 `docker-compose.yml` 的 `environment:` 段 + `README` / `AGENTS.md` 的入库节。
+
+## D-004 模型密钥改放工作区根目录（2026-11-27）
+
+**改哪一段**：§0.1 第 9 条、§2.2 的「密钥」一行
+
+**之前**：
+
+> 9. ……**配置与密钥放 `E:\1security\garment-ai-ops\llm.env`**（文件名不绑厂家）……
+> - **密钥**：一律放 `E:\1security\`，不进仓库、不进聊天、不进文档。
+
+**现在**：
+
+> 9. ……**配置与密钥放工作区根目录的 `llm.env`**（在 `repo\` 之外，天然不进 git）……
+> - **密钥**：放**工作区根目录**的 `llm.env`（与 `repo\`、`assets\`、`archive\` 同级，在任何 git 仓库之外）……**打包或分享整个工作区前要先删掉它。**
+
+**为什么改**：用户要求项目相关文件都留在 `E:\projects\garment-ai-ops\` 内，不散到别的盘目录。工作区根不在 `repo\` 里，所以密钥仍然进不了版本库；**代价是打包/上传整个工作区时会带上 key**，因此 `llm.env` 头部与工作区 `README.md` 都写明"分享前先删掉"。
+
+**连带**：`AGENTS.md` 铁律 7、`STATUS.md`、`docs/handoff.md`、仓库根 `.env.example` 注释同步改路径。

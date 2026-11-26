@@ -17,7 +17,7 @@
 6. **数据全部自建样例**：结构真实、内容虚构，不是任何真实商家数据。
 7. **不做部署、不做权限、不做多租户、不做模型训练微调、不做 Agent 编排**：这些不服务于本产线要交付的东西，做了会挤掉核心验收。
 8. **评测评审 = 2 人盲评**，样本量与规则写死（见 §4），诚实标注为模拟评审。
-9. **文案模型可替换**：当前用 deepseek-flash，按 OpenAI 兼容协议接入；**配置与密钥放 `E:\1security\garment-ai-ops\llm.env`**（文件名不绑厂家），变量表见仓库根 `.env.example`。换厂家只改配置文件，不改代码。
+9. **文案模型可替换**：当前用 deepseek-flash，按 OpenAI 兼容协议接入；**配置与密钥放工作区根目录的 `llm.env`**（文件名不绑厂家；在 `repo\` 之外，天然不进 git），变量表见仓库根 `.env.example`。换厂家只改配置文件，不改代码。
 10. **外置记忆体系**：`AGENTS.md`（红线+地图）/ `STATUS.md`（滚动进度）/ `docs/plan.md`（本文件）/ `plan-changes.md`（修订）/ `phases/`（阶段封口）/ `handoff.md`（中途接续）。
 11. **`cs-kb` 只在 M6 只读 `grounded-qa` 的启动与灌库文档**（README / AGENTS 两节）；不读源码、不改一行代码。
 
@@ -113,7 +113,7 @@ garment-ai-ops\                       工作区（不是仓库）
 - **一个仓库**：`repo\`；远端计划 GitHub 主 + Gitee 镜像（公开时机见 §7）。子项目是目录。
 - **`assets\` 与 `archive\` 在仓库外**，天然不进 git；不需要、也不应该往 `.gitignore` 里写它们。
 - **`archive\` 只读**：冻结件永不修改、永不删除（Windows 上设只读属性，别去取消）。
-- **密钥**：一律放 `E:\1security\`，不进仓库、不进聊天、不进文档；仓库里只放 `.env.example`。
+- **密钥**：放**工作区根目录**的 `llm.env`（与 `repo\`、`assets\`、`archive\` 同级，在任何 git 仓库之外），不进仓库、不进聊天、不进文档；仓库里只放 `.env.example`。**打包或分享整个工作区前要先删掉它。**
 - **许可**：Apache-2.0，`LICENSE` + `NOTICE` 齐备；`NOTICE` 写清"是否借鉴他人设计、是否包含他人代码"。
 - **能 diff 的进 `repo\`**（代码 / CSV / MD）；二进制大文件进 `assets\`；冻结件进 `archive\`。
 
