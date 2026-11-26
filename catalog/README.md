@@ -13,7 +13,7 @@
 | `faq.md` | 25 条问答对 | M1 |
 | `policy.md` | 10 条政策 | M1 |
 | `DATA-CARD.md` | 数据来源、字段口径、三条痛点假设 | M1 |
-| `image-prompts.md` | 50 张图的逐张提示词 + 文件名 | M1 ✅ |
+| `image-prompts.md` | 30 份提示词（一款一份，每份出 5 张） | M1 ✅ |
 
 ## `spu.csv` 字段表
 
@@ -44,11 +44,13 @@
 
 ## 图片
 
-- **存放**：`E:\projects\garment-ai-ops\assets\images\`（仓库外，不进 git）
-- **命名**：`<款号>-main.png`、`<款号>-scene.png`
-- **数量**：50 张 = 30 张主图（每款 1 张）+ 20 张场景图（开衫 6 / 毛衣 5 / 外套 5 / 裙装 4）；裤装与 T恤衬衫只要主图
-- **提示词**：逐张写在 [`image-prompts.md`](image-prompts.md)
-- **台账**：`..\assets\image-log.xlsx`，每出一张记一行（款号 / 文件名 / 提示词版本 / 可用数 / 备注）
+- **存放**：`E:\projects\garment-ai-ops\assets\images\<款号>\`（仓库外，不进 git）—— **一款一个文件夹**
+- **文件**：每款 2 张，固定名 `main.png`（主图）、`detail.png`（细节图）
+- **数量**：**60 张** = 30 款 × 2 张
+- **生成**：每款一次请求出 **5 张候选**，从中挑 2 张归档，其余删除
+- **中转**：下载的原始图先全部丢进 `..\assets\_inbox\`，由归档流程按款归位
+- **提示词**：一款一份，见 [`image-prompts.md`](image-prompts.md)
+- **台账**：`..\assets\image-log.xlsx`，**每款一行**（生成张数 / 可用张数 / 可用率 / 备注）
 
 ### "可用"的判定标准
 
