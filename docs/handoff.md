@@ -23,7 +23,7 @@ M1 开工：先写 `catalog/spu.csv`。动手前读 `docs/plan.md` §3.1 与 `ca
 
 - 无代码、无测试、无 CI、无远端、无部署
 - `cs-kb` 能否在本机 8081 起起来：**未验证**（M6 前先做启动检查）
-- `deepseek-flash` 的 key 与单价：**未拿到**（卡 M3 真实调用，不卡 M1/M2）
+- 模型 key 与单价：**未拿到**（放 `E:\1security\garment-ai-ops\llm.env`，变量表见 `.env.example`；文件名不绑厂家）
 - 生图工具：**未定**（卡 M1 收尾）
 - 第二路可比模型：**未定**（`TOOLS.md` 只能填一路）
 

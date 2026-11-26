@@ -17,7 +17,7 @@
 6. **数据全部自建样例**：结构真实、内容虚构，不是任何真实商家数据。
 7. **不做部署、不做权限、不做多租户、不做模型训练微调、不做 Agent 编排**：这些不服务于本产线要交付的东西，做了会挤掉核心验收。
 8. **评测评审 = 2 人盲评**，样本量与规则写死（见 §4），诚实标注为模拟评审。
-9. **文案模型 = deepseek-flash**；key 与单价由用户提供，放 `E:\1security\garment-ai-ops\`，不进仓库。
+9. **文案模型可替换**：当前用 deepseek-flash，按 OpenAI 兼容协议接入；**配置与密钥放 `E:\1security\garment-ai-ops\llm.env`**（文件名不绑厂家），变量表见仓库根 `.env.example`。换厂家只改配置文件，不改代码。
 10. **外置记忆体系**：`AGENTS.md`（红线+地图）/ `STATUS.md`（滚动进度）/ `docs/plan.md`（本文件）/ `plan-changes.md`（修订）/ `phases/`（阶段封口）/ `handoff.md`（中途接续）。
 11. **`cs-kb` 只在 M6 只读 `grounded-qa` 的启动与灌库文档**（README / AGENTS 两节）；不读源码、不改一行代码。
 
