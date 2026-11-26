@@ -59,3 +59,30 @@
 
 1. 尺码表决定**按品类**共用（一品类一套，不做款级），那必须有一列 `品类` 才能定位到行；
 2. 裤装与裙装没有胸围、肩宽、袖长，判断尺码主要靠**腰围**。不加这一列，下装的尺码建议只能靠身高体重，答不了"腰围 78 该穿什么码"这种客服高频问题。
+
+## D-003 cs-kb 自带 compose 项目，只借镜像（2026-11-26）
+
+**改哪一段**：§3.5 `cs-kb` —— 新增「运行方式」一段
+
+**之前**（只有一句"本机 8081"）：
+
+> **验收**：……本机 **8081**（8080 是 `commerce-core` 的）。
+> **不做**：不复制 `grounded-qa` 代码、不改它一行、不调它的拒答阈值、不写检索逻辑。
+
+**现在**：
+
+> **运行方式**：`cs-kb\deploy\` 自带一份 compose，**项目名 `garment-kb`**，容器 `gk-api` / `gk-worker` / `gk-postgres` / `gk-redis`，独立卷 `gk_pgdata`，端口 **8081**；只复用本地镜像 `grounded-qa-api:0.1.0`（+ `pgvector/pgvector:0.8.0-pg16`、`redis:7.4.1-alpine`）。**原项目 `grounded-qa` 的 `gq-*` 容器、`gq-pgdata` / `gq-uploads` 卷、其 compose 文件一律不碰**——自带一套是为了数据物理隔离，避免灌新语料稀释他原有的知识库。
+
+**为什么改**：
+
+1. 原来打算用 `docker compose -p` 复用他的 compose 文件 —— 那样我们的运行状态和他的文件绑在一起，他改一次我们就要回头核对，且"到底用了谁的东西"说不清；
+2. 自带 compose 是最小接触面：**只借镜像**，项目名、容器名、卷、端口全是自己的；
+3. 他的知识库数据留在 `gq-pgdata` 里一个字节不动，直接消除"灌新知识稀释原项目"的风险。
+
+**事实记录（2026-11-26 实测本机 Docker）**：
+
+- 镜像本地已有：`grounded-qa-api:0.1.0`(427 MB)、`pgvector/pgvector:0.8.0-pg16`、`redis:7.4.1-alpine` —— **无需构建、无需从 ACR 拉取**
+- 他的 compose 项目名 `grounded-qa`（`E:\projects\grounded-qa\repo\docker-compose.yml`），当前 `exited(5)`；容器 `gq-api / gq-worker / gq-feishu / gq-postgres / gq-redis`
+- 我们的容器用 `gk-` 前缀、项目名 `garment-kb`，在 `docker compose ls` 里是独立一栏，卷名为 `garment-kb_gk_pgdata`
+
+**待确认（M6 开工第一件事，只读不改）**：镜像需要的环境变量名、灌库入口（HTTP 接口还是 CLI）、健康检查路径、嵌入模型是否依赖外部 API key。来源限他的 `docker-compose.yml` 的 `environment:` 段 + `README` / `AGENTS.md` 的入库节。

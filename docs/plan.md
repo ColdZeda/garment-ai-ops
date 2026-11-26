@@ -198,6 +198,8 @@ garment-ai-ops\                       工作区（不是仓库）
 
 **依赖**：`catalog`（语料）。可与 M2–M5 并行。
 
+**运行方式**：`cs-kb\deploy\` 自带一份 compose，**项目名 `garment-kb`**，容器 `gk-api` / `gk-worker` / `gk-postgres` / `gk-redis`，独立卷 `gk_pgdata`，端口 **8081**；只复用本地镜像 `grounded-qa-api:0.1.0`（+ `pgvector/pgvector:0.8.0-pg16`、`redis:7.4.1-alpine`）。**原项目 `grounded-qa` 的 `gq-*` 容器、`gq-pgdata` / `gq-uploads` 卷、其 compose 文件一律不碰**——自带一套是为了数据物理隔离，避免灌新语料稀释他原有的知识库。
+
 **不做**：不复制 `grounded-qa` 代码、不改它一行、不调它的拒答阈值、不写检索逻辑。
 
 **30 题分布**：尺码 10 / 面料色差 8 / 政策 7 / **库里没有的 5（必拒答）**。
