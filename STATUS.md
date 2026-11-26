@@ -7,7 +7,7 @@
 **M0 骨架完成，还没有任何项目代码。**
 
 - 仓库：`E:\projects\garment-ai-ops\repo`，本地 git，**无远端**
-- 已就位：15 个目录、`AGENTS.md`、`STATUS.md`、`README.md`、`TOOLS.md`（骨架）、`LICENSE`、`NOTICE`、`.gitignore`、`docs/`（plan / plan-changes / handoff / phases）、8 个子项目占位 README
+- 已就位：15 个目录、`AGENTS.md`、`STATUS.md`、`README.md`、`TOOLS.md`（骨架）、`LICENSE`、`NOTICE`、`.gitignore`、`docs/`（plan / plan-changes / handoff / candidates / phases/m0.md）、8 个子项目占位 README
 - 定案快照：`..\archive\final-plan-20261126.md`（只读），此后只看 `docs/plan.md`
 - 代码与数据：**都还没有**（M1 起）
 
