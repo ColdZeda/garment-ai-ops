@@ -1,29 +1,34 @@
 # STATUS
 
-> 更新于 2026-11-26。滚动覆盖，不追加历史。目标：10 秒读完。
+> 更新于 2026-11-27。滚动覆盖，不追加历史。目标：10 秒读完。
 
 ## 现在在哪
 
-**M1 `catalog` 完成，M2 未开始。** 还没有任何代码（`pipeline` 在 M3）。
+**M2 完成，M3 未开始。** 仍然没有任何可运行的代码（`pipeline` 是 M3 的第一个代码）。
 
 - 仓库：`E:\projects\garment-ai-ops\repo`，本地 git，**无远端**
-- `catalog/` 七个文件齐：`spu.csv`(30) / `sku.csv`(450) / `size-chart.csv`(30 行) / `faq.md`(25) / `policy.md`(10) / `DATA-CARD.md` / `image-prompts.md`(30 份)
-- 商品图 **60 张**已归档 `..\assets\images\<款号>\`，冻结 tag **`image-v1`**；台账 30 行、可用率 100%；清单 `catalog/image-manifest.csv`
-- 定案快照 `..\archive\final-plan-20261126.md`（只读），此后只看 `docs/plan.md`
-- 阶段记录：`docs/phases/m0.md`、`m1.md`
+- `catalog/` 七个文件 + 60 张商品图 + 60 行清单，冻结 tag `image-v1`
+- `prompts/` **8 个场景文件 + README + CHANGELOG**（22 个变量，0 未登记），合计 32.5 KB
+- 定案快照 `..\archive\final-plan-20261126.md`（只读）
+- 阶段记录：`docs/phases/m0.md`、`m1.md`、`m2.md`
+- `plan-changes.md` 三条：D-001 模型配置去厂家化 / D-002 尺码表加列 / D-003 cs-kb 自带 compose
 
 ## 下一步
 
-**M2 `prompts` v1**：8 个场景文件 `01-title.md` … `08-review-reply.md`，每份含变量表、输出 schema、负面清单、品类分支规则，外加 `CHANGELOG.md`。
+**M3 `pipeline`**：CLI `python -m pipeline run --input catalog/spu.csv --out out.xlsx`。
+顺序：读题 + `export-map.yaml` → 模板渲染与变量替换 → 模型调用（重试/并发/限流）→ Excel 输出与成本列 → 断网重跑对账。
+
+**M3 需要模型 key**（`E:\1security\garment-ai-ops\llm.env`），没有 key 只能先写骨架、跑 mock。
 
 ## 卡点
 
-- **模型 key 与单价未给** → 放 `E:\1security\garment-ai-ops\llm.env`（变量表见 `.env.example`）；卡 M3 的真实调用，不卡 M2
-- **第二路可比模型未定** → `TOOLS.md` §1（文案模型）还没法定，只能记一路
+- **模型 key 与单价未给** → 卡 M3 的真实调用。目录与变量名已定（见 `.env.example`）
+- **第二路可比模型未定** → `TOOLS.md` §1（文案模型）只能记一路，出不了选型对比
+- **`prompts` v1 未实测** → 要等 M3 跑通才有第一次真实生成
 
 ## 未验证 / 已知边界
 
 - 无代码、无测试、无 CI、无远端、无部署
-- 30 款商品图**未逐张核对属性**（只抽看 KA-2601 / CO-2601）
-- `cs-kb` 能否在本机 8081 起起来：**未验证**（M6 前先做启动检查）
+- 30 款商品图未逐张核对属性（只抽看 2 张）
+- `cs-kb` 能否在本机 8081 起起来：**未验证**（M6 前做启动检查；镜像 `grounded-qa-api:0.1.0` 本地已有）
 - `TOOLS.md` §1 全是"待测"，§2 生图已有实测
