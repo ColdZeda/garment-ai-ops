@@ -70,7 +70,7 @@ curl.exe -X POST "http://localhost:8081/api/v1/documents" -H "Authorization: Bea
 # 4) 评测
 python repo\cs-kb\evals\run_eval.py
 
-# 5) 演示页
+# 5) 工作台（客服查询台 / 纠错审批 / 知识库管理，同一端口 8501）
 .\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\app.py --server.port 8501
 ```
 
@@ -79,7 +79,7 @@ python repo\cs-kb\evals\run_eval.py
 - **不是泛化评测**：30 题是我们自己写的，覆盖 FAQ 40 条与政策 10 条的主干，不代表真实咨询分布。
 - **没有 rerank**：漏拒 2 条与"分数带重叠"都是这个原因；要修得接本地 rerank（协议转换另算一件事）。
 - **没有订单/物流数据**：涉及"我的快递到哪"这类问题只能答"查不到"，这是设计如此，不是缺陷。
-- 演示页只在本机，不对外；接飞书/企微记在 `docs/candidates.md`，本轮不做。
+- 工作台只在本机，不对外；接飞书/企微记在 `docs/candidates.md`，本轮不做。
 
 ---
 
