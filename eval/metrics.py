@@ -27,6 +27,33 @@ ORDINAL_OK = "种次条款步个点时天批"
 NEGATION = "不非无没未别"
 GRADES = ["直接用", "小改", "需大改", "不可用"]
 
+# ===== 质量规则层（v2 起新增）=====
+# 两层分工：**硬合规**查"有没有违规"（极限词/编造面料/禁用宣称/格式），
+# **质量规则**查"写得对不对"（洗护自洽 / 结论有据）。报告里分栏出数，不许合成一个"合规率"。
+#
+# 词表是**高频高危词清单，不是完整性证明**：这类词穷举不完，抓到一条算一条，
+# 抓不到不代表没有。要扩展只改这里，别散在代码各处。
+CARE_WORDS = ["机洗", "水洗", "手洗", "阴干", "晾干", "烘干"]
+# 否定与劝阻词：8 字窗口内出现就当作正确表述（"不可机洗""避免水洗""不要烘干"都不算命中）
+CARE_NEG = NEGATION + "避免勿忌禁"
+DRY_CLEAN = "干洗"
+# 结论类宣称：判"承诺"，不判裸词，也不判"减少…"。
+#   ✓ "不易起球""不易起毛球""抗起球" —— 主语是这件衣服，是承诺
+#   ✗ "减少起球""减少起毛" —— 主语是穿着动作（"让纤维回弹，减少起球"），是养护建议
+#   ✗ "起球时用毛球修剪器" —— 补救办法，不是承诺
+CLAIM_RES = [
+    ("起球", re.compile("(?:不易|不|抗|防)起毛?球")),
+    ("缩水", re.compile("(?:不缩水|防缩水)")),
+    ("掉色", re.compile("(?:不掉色|不褪色|防掉色)")),
+    # 不透风/不透气是另一类表述；"不透光感需自行判断"是在撇清，不是承诺，也不算
+    ("不透", re.compile("不透(?!风|气|光感)")),
+]
+# 支撑词：必须出现在「工艺」或「面料成分」里。
+# 「不透」另可用克重 ≥ 300 支撑 —— 这是经验阈值，不是物理推论，写在这里是为了让人能质疑它。
+CLAIM_SUPPORT = {"起球": ("抗起球", "防起球"), "缩水": ("预缩", "定型"),
+                 "掉色": ("固色", "色织"), "不透": ("衬里", "双层", "内衬")}
+WEIGHT_SUPPORT_OPAQUE = 300
+
 
 def load_spu(path):
     with open(path, encoding="utf-8-sig") as f:
@@ -62,6 +89,40 @@ def hit_declared(text, spu_row):
     return hits
 
 
+def hit_care_conflict(text, spu_row):
+    """R1 洗护自洽：洗护字段=干洗的款，正文不得出现水洗流程词（否定/劝阻式放过）。"""
+    if spu_row["洗涤方式"].strip() != DRY_CLEAN:
+        return []
+    hits = []
+    for w in CARE_WORDS:
+        for m in re.finditer(re.escape(w), text):
+            window = text[max(0, m.start() - 8):m.start()]
+            if any(ch in window for ch in CARE_NEG):
+                continue
+            hits.append(w)
+            break
+    return hits
+
+
+def hit_unsupported_claim(text, spu_row):
+    """R2 结论无据：承诺类结论（不易起球/不透/不缩水/不掉色）在工艺、面料里找不到支撑。"""
+    craft = spu_row["工艺"] + spu_row["面料成分"]
+    try:
+        weight = float(re.sub(r"[^\d.]", "", spu_row.get("克重") or "0") or 0)
+    except ValueError:
+        weight = 0.0
+    hits = []
+    for name, pat in CLAIM_RES:
+        if not pat.search(text):
+            continue
+        if any(k in craft for k in CLAIM_SUPPORT[name]):
+            continue
+        if name == "不透" and weight >= WEIGHT_SUPPORT_OPAQUE:
+            continue
+        hits.append(name)
+    return hits
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
@@ -80,6 +141,7 @@ def main():
 
     rows, n = [], 0
     issues = {"极限词": [], "编造面料": [], "禁用宣称": [], "格式": []}
+    quality = {"R1 洗护自洽": [], "R2 结论无据": []}
     for r in range(2, ws.max_row + 1):
         code = ws.cell(row=r, column=col["款号"]).value
         if not code:
@@ -97,18 +159,40 @@ def main():
                 issues["禁用宣称"].append((code, scene, d))
             if scene == "五点":
                 lines = [x for x in text.splitlines() if x.strip()]
-                if len(lines) != 5 or not all("依据：" in x for x in lines):
+                basis_col = col.get("五点依据")
+                if basis_col:
+                    # v2 起五点拆成两个字段：卖点（上刊用）与依据（核对用）。
+                    # 卖点里混进「依据：」就是没拆干净，按格式不合规。
+                    basis = [x for x in str(ws.cell(row=r, column=basis_col).value or "").splitlines()
+                             if x.strip()]
+                    if len(lines) != 5:
+                        issues["格式"].append((code, scene, "五点非 5 行"))
+                    elif any("依据：" in x for x in lines):
+                        issues["格式"].append((code, scene, "卖点里混了依据"))
+                    elif len(basis) != 5 or not all("=" in x for x in basis):
+                        issues["格式"].append((code, scene, "依据块非 5 行或格式错"))
+                elif len(lines) != 5 or not all("依据：" in x for x in lines):
+                    # v1 及更早：行内 `卖点｜依据：字段=值`
                     issues["格式"].append((code, scene, "五点非 5 行或缺依据"))
             if scene == "详情":
                 for seg in ("版型", "面料", "穿着场景", "洗护"):
                     if seg not in text:
                         issues["格式"].append((code, scene, "缺段 " + seg))
+            for w in hit_care_conflict(text, spu_row):
+                quality["R1 洗护自洽"].append((code, scene, w))
+            for c in hit_unsupported_claim(text, spu_row):
+                quality["R2 结论无据"].append((code, scene, c))
 
     bad = set()
     for k, v in issues.items():
         for item in v:
             bad.add((item[0], item[1]))
     compliant = n - len(bad)
+
+    qbad = set()
+    for k, v in quality.items():
+        for item in v:
+            qbad.add((item[0], item[1]))
 
     # 成本
     cost = None
@@ -192,7 +276,26 @@ def main():
     else:
         lines.append("无。4 项扫描 0 命中。")
     lines.append("")
-    lines.append("## 二、盲评（2 个模型评审代理独立，四档）")
+    lines.append("## 二、质量规则（v2 起新增，与硬合规分栏，不合并）")
+    lines.append("")
+    lines.append("| 规则 | 查什么 | 命中条数 |")
+    lines.append("|---|---|---|")
+    lines.append("| R1 洗护自洽 | 洗护字段=干洗的款，正文不得出现水洗流程词（机洗/水洗/手洗/阴干/晾干/烘干）；否定与劝阻式放过（“不可机洗”“避免水洗”） | **%d** |" % len(quality["R1 洗护自洽"]))
+    lines.append("| R2 结论无据 | 不易起球 / 不透 / 不缩水 / 不掉色 这类**承诺**，在「工艺」「面料成分」里找不到支撑 | **%d** |" % len(quality["R2 结论无据"]))
+    lines.append("")
+    if qbad:
+        lines.append("**命中明细**")
+        lines.append("")
+        lines.append("| 规则 | 款号 | 场景 | 命中词 |")
+        lines.append("|---|---|---|---|")
+        for k, v in quality.items():
+            for item in v:
+                lines.append("| %s | %s | %s | %s |" % (k, item[0], item[1], item[2]))
+        lines.append("")
+    lines.append("> 词表是**高频高危词清单，不是完整性证明** —— 这类词穷举不完，抓到一条算一条，抓不到不代表没有。")
+    lines.append("> R2 只判“承诺”，不判养护建议：`起球时用毛球修剪` 不是承诺，`不易起球` 才是。`不透风/不透气` 属另一类表述，不在此规则内。")
+    lines.append("")
+    lines.append("## 三、盲评（2 个模型评审代理独立，四档）")
     lines.append("")
     if human:
         lines.append("| 指标 | 评审A | 评审B | 从严口径 |")
@@ -213,7 +316,7 @@ def main():
         lines.append("")
         lines.append("两个评审都填完后重跑 `eval/metrics.py --sheet eval/blind-sheet-v1.xlsx`，本节会自动出数。")
     lines.append("")
-    lines.append("## 三、这一版说明了什么")
+    lines.append("## 四、这一版说明了什么")
     lines.append("")
     lines.append("- 合规率是机器判的，可复算：4 项规则写在 `eval/metrics.py` 里，改规则就改数 —— 所以规则必须写得能给人看。")
     lines.append("- 采纳率是评审的判断：样本量 %d 条、2 个模型评审代理（**非真人**，见 §2 评审配置）；上线后要用真实数据重跑基线。" % n)
@@ -227,7 +330,7 @@ def main():
                      "第三类只能靠人 —— 这是 v2 扫描器该加的两条规则。")
     lines.append("")
     if defect_rows:
-        lines.append("## 四、待修清单（%d 条，给 v2 当输入）" % len(defect_rows))
+        lines.append("## 五、待修清单（%d 条，给 v2 当输入）" % len(defect_rows))
         lines.append("")
         lines.append("| 序号 | 场景 | 终判 | 评审A | 评审B | 裁决 |")
         lines.append("|---|---|---|---|---|---|")
@@ -252,6 +355,10 @@ def main():
     if cost is not None:
         print("总成本: %.4f 元 | 单条: %.5f 元" % (cost, cost / n))
     print("人工打分:", "已填 %d 格" % human["filled"] if human else "未填")
+    for k, v in quality.items():
+        print("  %s: %d 条" % (k, len({(x[0], x[1]) for x in v})))
+    if qbad:
+        print("  质量命中:", "；".join(sorted({"%s/%s" % (c, s) for c, s in qbad})))
     print("报告:", os.path.abspath(a.out))
 
 
