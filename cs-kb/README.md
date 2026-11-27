@@ -12,6 +12,7 @@
 | `app.py` | 演示页（Streamlit）：输入框 → 答案 → 引用来源 |
 | `deploy/docker-compose.yml` | `garment-kb` 项目：api 8081 / pg 55433 / redis 56380 |
 | `deploy/kb.env` | 非密钥配置（阈值、切分、限流都在这里；密钥在仓库外 `llm.env`） |
+| `deploy/bootstrap.py` | 建租户 + 管理员，**替代他的 `app.db.seed`**（他的 seed 会灌家具订单并整批回滚） |
 | `serve/embed_server.py` | 本地 bge-m3 包成 OpenAI 兼容 `/v1/embeddings` |
 | `evals/eval-30.csv` | 30 题：20 条可答 + 10 条语料里没有的 |
 | `evals/run_eval.py` | 跑评测，出 `results-30.csv` |

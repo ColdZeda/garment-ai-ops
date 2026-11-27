@@ -4,13 +4,13 @@
 
 ## 现在在哪
 
-**M6 客服知识库：主链路已通，等确认封口。** M5 已封口（v2 赢）。
+**M6 已封口（客服知识库 27/30）。** M5 已封口（v2 赢）。**M7 未开始，等确认。**
 
 - 仓库：`E:\projects\garment-ai-ops\repo`，本地 git，**无远端**
 - `catalog/` 七文件 + 60 张图；`prompts/` 01–03 = v2；`pipeline/` 可跑；`eval/` 120 条两臂
 - `cs-kb/`：**52 块语料**（FAQ 41 + 政策 11）、30 题评测、阈值 0.60、Streamlit 演示页
 - 模型：文案 `deepseek-flash`；向量 `bge-m3`、精排 `bge-reranker-v2-m3`（均本地，见 `cs-kb/MODELS.md`）
-- 阶段记录：`docs/phases/` m0–m5 封口，**m6 收尾中**；`plan-changes.md` D-001~D-008
+- 阶段记录：`docs/phases/` **m0–m6 全部封口**；`plan-changes.md` D-001~D-008
 
 ## 实测数字
 
@@ -23,7 +23,7 @@
 
 ## 下一步
 
-**等确认后封 M6**：m6.md 补出口条件对照，写 `docs/handoff.md`，然后进 M7（周报复盘）或 M8（SOP）。
+**M7 周报与机会点矩阵**（等确认）；`cs-kb` 若要更好，得接本地 rerank（协议转换另算一件事）。
 
 ## 卡点
 
