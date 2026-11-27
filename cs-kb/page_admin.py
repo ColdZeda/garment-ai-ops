@@ -1,22 +1,17 @@
-# -*- coding: utf-8 -*-
-"""知识库管理页（Streamlit）—— **只在本机跑**。
+﻿# -*- coding: utf-8 -*-
+"""页面：知识库管理。
 
 为什么要有这一页：`grounded-qa` 的 API 只有 `GET` / `POST /api/v1/documents`，
 **没有 DELETE、没有 PUT**。而语料必须能改：政策变了旧版得下架，
 否则新旧两版并存，客服可能答出已经作废的说法（实测过，见 `docs/phases/m8b.md`）。
 所以删除走**直连数据库**；上传仍走 API（去重 + 入队切块都由它做）。
 
-三条硬约束（D-009 / plan-changes）：
-1. **只监听 127.0.0.1** —— 这个页面手里有数据库密码。没按这个地址启动就拒绝服务；
-2. **删除没有撤销** —— 先只读查询把"要删几份、几块"显示出来，再两步确认；
-3. 绕过 API 改库之后问答服务会不会读到旧数据 —— 已实测，结论见 README。
-
-启动（**地址参数不能省**）：
-    .\\.venv-embed\\Scripts\\streamlit.exe run repo\\cs-kb\\admin.py ^
-        --server.port 8502 --server.address 127.0.0.1
+本机闸门在入口 `app.py`（这个进程有数据库密码，整个应用只许绑回环）。
+本文件只画这一页。
 """
 import os
 import sys
+import time
 
 import streamlit as st
 
@@ -26,26 +21,8 @@ import kblib  # noqa: E402
 BASELINE = 52          # faq 41 + policy 11
 BASELINE_NOTE = "FAQ 41 + 政策 11"
 
-st.set_page_config(page_title="知识库管理", page_icon="🗄️", layout="wide")
-
-# ---------------------------------------------------------------- 本机绑定闸门
-addr = st.get_option("server.address")
-if addr not in ("127.0.0.1", "localhost"):
-    st.error(
-        "**拒绝服务：这个页面没有绑定到本机回环地址。**\n\n"
-        "当前 `server.address = %r`。它手里有数据库密码，只能本机开。\n\n"
-        "请按下面的方式启动（`--server.address` 不能省）：" % (addr,)
-    )
-    st.code(
-        "cd E:\\projects\\garment-ai-ops\n"
-        ".\\.venv-embed\\Scripts\\streamlit.exe run repo\\cs-kb\\admin.py "
-        "--server.port 8502 --server.address 127.0.0.1",
-        language="powershell",
-    )
-    st.stop()
-
 st.title("🗄️ 知识库管理")
-st.caption("**只在本机开。删除不可撤销。** 这个页面直接连数据库，所以不做登录、也不对外。")
+st.caption("**删除不可撤销。** 这一页直接连数据库，所以整个应用只在本机开，也不做登录。")
 
 # ---------------------------------------------------------------- 概览
 try:
@@ -55,9 +32,7 @@ except Exception as e:  # noqa: BLE001
     docs, total, db_err = [], 0, str(e)
 
 if db_err:
-    st.error(
-        "连不上数据库：%s\n\n服务栈起来了吗？\n" % db_err
-    )
+    st.error("连不上数据库：%s\n\n服务栈起来了吗？" % db_err)
     st.code("cd repo\\cs-kb\\deploy; docker compose up -d", language="powershell")
     st.stop()
 
@@ -95,7 +70,7 @@ else:
         "id": d["id"],
         "错误": d["error"][:60],
     } for d in docs]
-    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.dataframe(rows, width="stretch", hide_index=True)
     bad = [d for d in docs if d["status"] != "ready"]
     if bad:
         st.error(
@@ -134,10 +109,9 @@ if up is not None:
                 if cur and cur.get("status") in ("ready", "failed"):
                     status = cur.get("status")
                     break
-                import time
                 time.sleep(3)
             if status == "ready":
-                docs2, total2 = kblib.db_overview()
+                _, total2 = kblib.db_overview()
                 st.success("切块完成。现在总块数 %d（基线 %d）。" % (total2, BASELINE))
                 st.caption("**注意**：如果这份文件以前灌过、内容又改过，旧的块还在 —— 去下面删掉旧的。")
             elif status == "failed":
@@ -192,16 +166,17 @@ else:
                     "**最后确认**：真的要删 `%s` 和它的 %d 块吗？删完没法恢复，"
                     "只能改好文件重灌。" % (pv["filename"], pv["chunks"])
                 )
-                c1, c2 = st.columns([1, 3])
-                with c1:
+                cc1, cc2 = st.columns([1, 3])
+                with cc1:
                     if st.button("确认删除", type="primary"):
                         n = kblib.db_delete_document(doc_id)
                         st.session_state.pending_del = None
                         _, t2 = kblib.db_overview()
                         st.success("删了 %d 份文档，现在总块数 %d（基线 %d）。" % (n, t2, BASELINE))
-                        st.caption("问答服务下次查询就读不到它了 —— 这一条已实测，见 README。")
+                        st.caption("问答服务下次查询就读不到它了 —— 这一条已实测，见 `cs-kb/README.md`。")
                         st.rerun()
-                with c2:
+                with cc2:
                     if st.button("取消"):
                         st.session_state.pending_del = None
                         st.rerun()
+

@@ -7,7 +7,7 @@
 
 - 阶段：**M8 文档完成 / 门禁待验**（真人验证按 D-009 推迟到项目收尾）；**M8b 已收尾**；M9 未开始
 - 仓库：本地 git，无远端
-- **四个东西正在跑**：8088 向量服务 / 8081 api / **8501 客服查询台** / **8502 知识库管理页**
+- **三个东西正在跑**：8088 向量服务 / 8081 api / **8501 客服知识库工作台**（三页）
 
 ## 刚做完（M8b）
 
@@ -16,7 +16,7 @@
 - **删了 04–08 五个提示词**（+ `pipeline/cases.yaml`），场景从 8 收到 **3**：
   `config.SCENES` 三项，`load_cases()` 加"文件不在就返回 `{}`"的容错（没动对话分支机制）
 - `cs-kb/app.py` 重写成**客服查询台**：答案与引用原文并排、一键复制纯文本、纠错写 CSV、拒答给可操作提示
-- `cs-kb/admin.py` **新增知识库管理页**：文档清单 + 上传 + 删除（两步确认）+ 总块数基线
+- `cs-kb/app.py` + `page_query.py` / `page_feedback.py` / `page_admin.py`：**一个应用三页**（D-010），纠错从"只记 CSV"升级成"提交 → 审批 → 采纳/忽略"闭环
 - `cs-kb/kblib.py` **新增**共用库；`..\.venv-embed\` 装了 `psycopg2-binary 2.9.13`（**不进 git**）
 
 ## 这一轮实测出来的四件事（别忘）
@@ -31,7 +31,7 @@
 所以启动命令里那个参数**不能省**。
 
 **3. 改 `kblib.py` 必须重启页面。**
-Streamlit 只重跑 `app.py` / `admin.py`，`sys.modules` 里的 `kblib` 不会重导入。
+Streamlit 只重跑 `app.py` / `page_*.py`，`sys.modules` 里的 `kblib` 不会重导入。
 踩过一次：`AttributeError: module 'kblib' has no attribute 'plain_text'`。
 
 **4. 复制纯文本要连 Markdown 一起摊平。**
@@ -53,11 +53,8 @@ Streamlit 只重跑 `app.py` / `admin.py`，`sys.modules` 里的 `kblib` 不会�
 ```powershell
 cd E:\projects\garment-ai-ops
 
-# 查询台（客服日常用）
+# 工作台（三页：查询台 / 纠错审批 / 知识库管理）——地址参数不能省
 .\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\app.py --server.port 8501 --server.address 127.0.0.1
-
-# 管理页（改语料时才开）——地址参数不能省
-.\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\admin.py --server.port 8502 --server.address 127.0.0.1
 
 # 产线（3 场景）
 cd repo; E:\c\conda3\python.exe -m pipeline run --scenes title,bullets,detail --out out.xlsx
@@ -71,10 +68,9 @@ cd E:\projects\garment-ai-ops
 .\.venv-embed\Scripts\python.exe repo\cs-kb\serve\embed_server.py --port 8088
 # 2) 服务栈
 cd repo\cs-kb\deploy; docker compose up -d
-# 3) 两个页面
+# 3) 工作台（一个应用三页，同一端口）
 cd E:\projects\garment-ai-ops
 .\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\app.py --server.port 8501 --server.address 127.0.0.1
-.\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\admin.py --server.port 8502 --server.address 127.0.0.1
 # 4) 回归
 E:\c\conda3\python.exe repo\cs-kb\evals\run_eval.py
 ```

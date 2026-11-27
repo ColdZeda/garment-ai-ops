@@ -201,13 +201,28 @@ def label(text):
 
 # ---------------------------------------------------------------- 「这条不对」
 
-FLAG_COLS = ["时间", "问题", "答案", "置信度", "引用", "备注"]
+# 判定只分三类 —— 照 grounded-qa 的取舍（`app/db/models/feedback.py`：再多就没人肯填了）。
+# 我们只借这个**设计判断**，没有拷它的代码；存储也仍走本地 CSV（D-009 明确不写库）。
+VERDICTS = ["答案本身错了", "答案对但引用引错了", "其他（请在备注里写一句）"]
+
+# 处理状态
+PENDING, ADOPTED, IGNORED = "待处理", "已采纳", "已忽略"
+
+FLAG_COLS = ["id", "时间", "问题", "答案", "置信度", "引用", "判定", "备注",
+             "状态", "处理时间", "处理备注"]
 
 
-def append_flag(question, answer, confidence, cites, note):
-    """把一条纠错记到本地 CSV。**只落本地文件，不写库**（D-009 第 3 条）。
+def _new_id():
+    from datetime import datetime
+    import uuid
+    return datetime.now().strftime("%m%d%H%M%S") + "-" + uuid.uuid4().hex[:4]
 
-    文件被 .gitignore 挡着：它是运行时数据，不是证据。
+
+def append_flag(question, answer, confidence, cites, note, verdict=PENDING):
+    """把一条纠错记到本地 CSV。**只落本地文件，不写库**（D-009）。
+
+    问题 / 答案 / 引用都在**提交这一刻**由我们这边写进去，不信任前端补传 ——
+    这点也是照它的做法（服务端按 id 现场取快照），只是我们的 id 换成了本地记录号。
     """
     from datetime import datetime
     new = not os.path.isfile(FLAGS_CSV)
@@ -216,21 +231,80 @@ def append_flag(question, answer, confidence, cites, note):
         if new:
             w.writeheader()
         w.writerow({
+            "id": _new_id(),
             "时间": datetime.now().isoformat(timespec="seconds"),
             "问题": question,
             "答案": answer,
             "置信度": "%.4f" % (confidence or 0),
             "引用": " / ".join(cites),
+            "判定": verdict,
             "备注": note,
+            "状态": PENDING,
+            "处理时间": "",
+            "处理备注": "",
         })
     return FLAGS_CSV
 
 
 def read_flags():
+    """读全部记录。老文件缺列时补默认值，不抛异常。"""
     if not os.path.isfile(FLAGS_CSV):
         return []
+    rows = []
     with open(FLAGS_CSV, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
+        for r in csv.DictReader(f):
+            row = {c: (r.get(c) or "") for c in FLAG_COLS}
+            if not row["id"]:
+                row["id"] = _new_id()
+            if row["状态"] not in (PENDING, ADOPTED, IGNORED):
+                row["状态"] = PENDING
+            rows.append(row)
+    return rows
+
+
+def update_flag(flag_id, status, handler_note=""):
+    """改一条的状态。CSV 没有并发写，本机单用户够用；整表重写一遍。"""
+    from datetime import datetime
+    rows = read_flags()
+    hit = 0
+    for r in rows:
+        if r["id"] == flag_id:
+            r["状态"] = status
+            r["处理备注"] = handler_note or r.get("处理备注", "")
+            r["处理时间"] = datetime.now().isoformat(timespec="seconds")
+            hit += 1
+    if not hit:
+        return 0
+    with open(FLAGS_CSV, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FLAG_COLS)
+        w.writeheader()
+        w.writerows(rows)
+    return hit
+
+
+def flag_counts():
+    rows = read_flags()
+    c = {PENDING: 0, ADOPTED: 0, IGNORED: 0}
+    for r in rows:
+        c[r["状态"]] = c.get(r["状态"], 0) + 1
+    return c, len(rows)
+
+
+def flag_draft(row):
+    """把一条反馈转成一条 FAQ 草稿 —— 给人改，不自动进语料。"""
+    q = (row.get("问题") or "").strip()
+    a = (row.get("答案") or "").strip()
+    note = (row.get("备注") or "").strip()
+    return (
+        "### Q__ · %s\n\n"
+        "（把下面这段改准：事实要能在 policy.md 或尺码表里找到依据，"
+        "拿不准的删掉，别留推测）\n\n"
+        "%s\n\n"
+        "> 依据：`policy.md` P__\n"
+        "> 来源：纠错反馈 %s（%s）%s\n"
+        % (q, a, row.get("id", ""), row.get("判定", ""),
+           ("\n> 坐席备注：" + note) if note else "")
+    )
 
 
 # ---------------------------------------------------------------- 数据库

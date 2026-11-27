@@ -61,6 +61,8 @@
 | 报错原文 | 原因 | 怎么办 |
 |---|---|---|
 | `连不上 http://localhost:8081` | 服务栈没起来 | `cd repo\cs-kb\deploy; docker compose up -d` |
+| 工作台报 **「拒绝服务」** | 启动时没带 `--server.address 127.0.0.1` | 按提示那条命令重新起。**这个参数不能省**，省了会绑到所有网卡 |
+| 工作台报 `module 'kblib' has no attribute …` | 改了 `kblib.py` 没重启 | 关掉 Streamlit 重开。只改 `page_*.py` 不用重启 |
 | `登录失败（HTTP 401）` | 密码不对 | 查 `llm.env` 的 `ADMIN_PASSWORD` |
 | 灌库卡在 `processing` 5 分钟以上 | worker 死了 | `docker logs --tail 50 gk-worker` |
 | 灌库状态 `failed` | 切块失败 | 看 `error_message`，多半是文件不是 UTF-8 |

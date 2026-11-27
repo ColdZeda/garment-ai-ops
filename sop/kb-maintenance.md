@@ -1,4 +1,4 @@
-﻿# SOP 02 · 客服知识库维护
+# SOP 02 · 客服知识库维护
 
 > **给谁看**：运营。会敲命令就行。
 > **多久做一次**：加 FAQ 按需，改政策在上新政策时。
@@ -75,11 +75,8 @@ docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FRO
 
 **用管理页删**（推荐，运营自己就能做）：
 
-```powershell
-.\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\admin.py --server.port 8502 --server.address 127.0.0.1
-```
-
-打开 <http://127.0.0.1:8502> → 滚到「删除一份文档」→ 选 `upload/faq.md`。
+打开工作台 <http://127.0.0.1:8501>（没开就按 §2 的命令起）→ **左侧栏点「🗄️ 知识库管理」**
+→ 滚到「删除一份文档」→ 选 `upload/faq.md`。
 它会先把**将删掉什么**算给你看：
 
 ```
@@ -117,7 +114,7 @@ E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\faq.md
   2) 跑回归：python repo\cs-kb\evals\run_eval.py
 ```
 
-**看到 `状态：ready` 才算完。** 卡在 `processing` 超过 5 分钟 = 出问题了，见 §6。
+**看到 `状态：ready` 才算完。** 卡在 `processing` 超过 5 分钟 = 出问题了，见 §7。
 
 ### 第 4 步：确认块数回来了
 
@@ -144,7 +141,7 @@ docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FRO
 
 ```powershell
 # 1) 改 repo\catalog\policy.md
-# 2) 删旧的：管理页 http://127.0.0.1:8502 → 删除一份文档 → 选 upload/policy.md
+# 2) 删旧的：工作台侧栏「知识库管理」→ 删除一份文档 → 选 upload/policy.md
 #    （技术同事也可用 SQL：docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '%policy.md';"）
 # 3) 灌新的
 E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\policy.md
@@ -197,7 +194,7 @@ E:\c\conda3\python.exe repo\cs-kb\evals\run_eval.py
 ### 回滚怎么做
 
 ```powershell
-# 1) 用管理页删掉新的（http://127.0.0.1:8502 → 删除一份文档 → 选 upload/policy.md）
+# 1) 工作台侧栏「知识库管理」删掉新的（删除一份文档 → 选 upload/policy.md）
 #    技术同事也可以用 SQL：
 #    docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '%policy.md';"
 # 2) 把 policy.md 用 git 退回上一版
@@ -210,7 +207,37 @@ E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\policy.md
 
 ---
 
-## 6. 出问题了怎么办
+## 6. 客服提交的纠错怎么处理
+
+客服在查询台查到不对劲的答案时，结果下方有个「这条不对？提交纠错」。提交后落到
+`cs-kb/flags.csv`，状态是 **待处理** —— 它**不会自己变好**，得有人处理。
+
+### 第 1 步：看队列
+
+工作台 → 左侧栏 **「📝 纠错审批」**。顶部四个数：待处理 / 已采纳 / 已忽略 / 总计。
+
+### 第 2 步：逐条看，再决定
+
+每条会把**提交那一刻的快照**摆出来：客户问的、当时给的答案、当时引用了哪几块、置信度、坐席备注。
+快照很重要 —— 语料改过以后，你回不去"当时的答案"。
+
+三种处理：
+
+- **采纳**：确认这条要修。**采纳不等于改好**，后面还要走 §3 那套（改语料 → 删旧 → 灌新 → 回归）。
+- **忽略**：不用改。建议写一句为什么 —— 半年后回来看，没备注的记录等于没处理。
+- **下载成 FAQ 草稿**：给你一条 FAQ 骨架，把答案改准再粘进 `catalog/faq.md`。
+
+### 第 3 步：走完闭环
+
+采纳之后按顺序做：改文件 → 删旧 → 灌新 → 回归（§3、§5）。
+**只点采纳、没改语料，等于白点** —— 客服下次问还是同一个错答案。
+
+> 判定只有三档（答案本身错了 / 答案对但引用引错了 / 其他），是照 `grounded-qa` 的取舍：
+> 分太细就没人肯填。**这一条别自己加档。**
+
+---
+
+## 7. 出问题了怎么办
 
 | 现象 | 先查什么 | 怎么办 |
 |---|---|---|
@@ -253,30 +280,32 @@ docker exec gk-postgres psql -U garment -d garment_qa -c "SELECT filename FROM d
 
 ---
 
-## 7. 兜底
+## 8. 兜底
 
 1. **两处都留底**：`repo\catalog\faq.md` 和 `policy.md` 在 git 里，改坏了能退回去；
    数据库里的东西**退不回去**，只能重灌。所以文件是唯一的底。
-2. **删之前先查**（§6 最后那条），`DELETE` 没有确认提示。
+2. **删之前先查**（§7 最后那条），`DELETE` 没有确认提示。
 3. **一次只改一件事**：加了 FAQ 就跑一次回归，不要连加十条再一起跑——
    出了问题你分不清是哪条引起的。
 4. **改完当天记一笔**：改了哪条、回归多少分、为什么。写进 `docs/handoff.md`。
 
 ---
 
-## 8. 责任人
+## 9. 责任人
 
 | 环节 | 谁 | 要做到 |
 |---|---|---|
 | 改 FAQ / 政策 | 运营 A | 编号接着来、一条一个问题、不留模糊话 |
 | 灌库 | 运营 A | 先删旧、再灌新、状态必须 ready |
 | 回归 | 运营 A | 跑完把 30 题结果存一份 |
+| **处理纠错队列**（§6） | **运营 A** | **每天看一眼待处理**，别攒着；采纳就必须走完改语料那三步 |
 | 判断"这条抖动算不算问题" | **复核人 B** | 并排读两条回答，别看分数看内容 |
+| 判断某条纠错该不该采纳 | **复核人 B** | 采纳要多一条语料，加错一条比不加更糟 |
 | 改判据、动数据库 | 技术同事 | 运营不要自己改 `run_eval.py` |
 
 ---
 
-## 9. 真人验证记录
+## 10. 真人验证记录
 
 > **这一栏还空着。** 需要一个没做过的人照着 §2–§5 独立走一遍（加一条 FAQ → 回归），
 > 记录卡在哪。见 [`README.md`](README.md) §4。
