@@ -45,6 +45,13 @@ with st.sidebar:
     st.caption("低于阈值就拒答 —— 这是**正确行为**，不是故障。")
 
     st.divider()
+    st.subheader("改语料？")
+    st.caption(
+        "这里只管查。加 FAQ / 改政策 / 删旧文档在另一个页面：\n\n"
+        "`127.0.0.1:8502` 知识库管理（只有运维开）"
+    )
+
+    st.divider()
     st.subheader("纠错记录")
     flags = kblib.read_flags()
     st.caption("累计 %d 条，存在 `cs-kb/flags.csv`（不进 git）" % len(flags))
@@ -77,6 +84,25 @@ if submitted:
                 st.session_state.last = {"q": q.strip(), "meta": meta, "answer": answer}
             except Exception as e:  # noqa: BLE001
                 st.error("查询失败：%s" % e)
+
+# 空白状态：不写这一段的话，页面看上去就只有一个输入框，不知道点下去会出什么
+if not st.session_state.last:
+    st.info(
+        "**在上面输入客户的问题，点「查一下」。** 结果会分成左右两栏：\n\n"
+        "- **左**：可以发给客户的回复，带一键复制（引用标记和 Markdown 记号都去掉了）\n"
+        "- **右**：这条答案依据的原文片段，**逐条核对过再用**\n\n"
+        "查不到就直接告诉你「知识库里没有」，那种情况请转人工确认，不要凭印象回。"
+    )
+    st.caption("可以试试这几句：")
+    c1, c2, c3 = st.columns(3)
+    c1.caption("· 7 天无理由从哪一天开始算？")
+    c2.caption("· 165cm 50kg 上装穿什么码？")
+    c3.caption("· 什么情况算质量问题？")
+    st.divider()
+    st.caption(
+        "要**改语料**（加 FAQ、改政策、删旧文档）不在这里 —— 那是另一个页面："
+        "`127.0.0.1:8502` 知识库管理，只有运维开。"
+    )
 
 # ---------------------------------------------------------------- 结果
 last = st.session_state.last
