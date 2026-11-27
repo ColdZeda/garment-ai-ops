@@ -27,7 +27,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # enablement: true —— 仓库刚把 Pages 的 Source 切到 "GitHub Actions" 时，
+      # Pages 站点可能还没被创建，configure-pages 会直接报 "Get Pages site failed"。
+      # 这个参数只在缺失时补建一次，已有站点不会动它。
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: portfolio
