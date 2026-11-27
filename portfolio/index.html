@@ -356,6 +356,7 @@
     .mini .n{
       display:grid; grid-template-columns:auto minmax(0,1fr);
       align-items:baseline; column-gap:12px;
+      flex:0 0 auto;            /* 竖排时 120px 的 flex-basis 会变成最小高度，撑出一大块空 */
     }
     .mini .n small{margin-top:0}
     .mini .n + .n{margin-left:0; margin-top:22px}
@@ -555,7 +556,7 @@
     <div class="row">
       <div><b>0 元 / 次</b><span>没有外部向量 API，就没有这项支出</span></div>
       <div><b>28 ms</b><span>单条问句向量化；批量 571 条/秒</span></div>
-      <div><b>2.2 GB</b><span>两个模型同时常驻显存，4 GB 显卡够用</span></div>
+      <div><b>全在本机</b><span>向量化和重排都不出这台机器，语料也不上传</span></div>
     </div>
     <p>用 bge-m3（MIT）做向量化、bge-reranker-v2-m3（Apache-2.0）做精排，权重 4.4 GB 一次下载，
        <b>商品与售后语料不出这台机器</b>。代价是要一张显卡：生成答案那一步仍然走模型 API，所以这不等于完全离线。</p>
@@ -714,7 +715,7 @@
         <tr><td>一次全量回归</td><td>0.2989 元 / 120 条</td><td>同上口径，M5 那轮</td></tr>
         <tr><td>90 条一轮</td><td>27.8 秒 · 0.223 元</td><td>实测计时，不是按限速推算；同一批另一次跑 52.8 秒，差异在网络，两次都 0 失败</td></tr>
         <tr><td>客服问答</td><td>27 / 30</td><td>可答 20 题全对；语料里没有的 10 题，7 题正确拒答</td></tr>
-        <tr><td>向量化 / 精排</td><td>28 ms · 0 元</td><td>本机 bge-m3 与 bge-reranker-v2-m3，批量 571 条/秒；两模型常驻约 2.2 GB 显存</td></tr>
+        <tr><td>向量化 / 精排</td><td>28 ms · 0 元</td><td>本机 bge-m3 与 bge-reranker-v2-m3，批量 571 条/秒；不调用任何外部向量服务</td></tr>
         <tr><td>知识库语料</td><td>4 份 / 90 块</td><td>40 条问答 + 10 条政策 + 6 张尺码表 + 30 款商品规格，按标题切块</td></tr>
         <tr><td>复盘数据</td><td>模拟</td><td>销量 / 退货 / 咨询频次为模拟生成，逐行标了「模拟=是」；可替代度那一列全部来自实测通过率</td></tr>
       </tbody>
@@ -753,9 +754,7 @@
     <p><b>评测口径。</b>文案的采纳率与可用率由两个模型评审代理盲评得出，不是真人评的；
        分母固定为 120 条，不剔除、不抽样。真人复核见上面「待改进」第二条。</p>
     <p><b>源码。</b><a href="https://github.com/ColdZeda/garment-ai-ops">GitHub</a> ·
-       <a href="https://gitee.com/ColdZeda/garment-ai-ops">Gitee</a>。
-       许可是 <b>PolyForm Noncommercial 1.0.0</b> —— 源码可见，可以读、可以学、可以自己跑，<b>不许商用</b>。
-       密钥、模型权重、出图原图都在版本库之外；仓库里只有样例数据、提示词、代码与报告。</p>
+       <a href="https://gitee.com/ColdZeda/garment-ai-ops">Gitee</a></p>
   </div>
 </footer>
 

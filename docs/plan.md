@@ -325,8 +325,8 @@ M3 之后可选：M10 Streamlit 壳（不阻塞交付）
 | **M5** | prompts v2 + 一次合规 A/B | 有判定线、有结论句、合规不过判负 | 等 M4；可与 M6 并行 |
 | **M6** | cs-kb 语料 + 30 题 + 评测 + 接入方案 | 30 题跑完，5 道"库里没有"全部拒答 | 等 M1；可与 M2–M5 并行 |
 | **M7** | weekly-review + opportunity-matrix | 矩阵有排序，且写了"假设 vs 实际" | 等 M1/M3/M4 |
-| **M8** | 三份 SOP + 客服工作台 + 知识库管理页 | "不懂技术的人能照做"**经一次真人验证 → 推迟到项目收尾（M9 之后）一次性做**；M8 本身记为「文档完成、待验」，不封口（D-009 第 4 条） | 等 M3 / M6 |
-| **M9** | 静态页 | 可打开；数字与 eval 一致；手机不塌 | 等 M4/M8 |
+| **M8** | 三份 SOP + 客服工作台 + 知识库管理页 | 三份 SOP 主流程无命令行（入口是 `一键工具/` 的 `.bat`），每步有"看到什么算对"；工作台三页可用。**"经一次真人验证"已由 D-013 推迟进 `candidates.md`，不阻塞封口** | 等 M3 / M6 |
+| **M9** | 静态页 | 可打开（**已发布 GitHub Pages**）；数字与 eval 一致；手机不塌 | 等 M4/M8 |
 | **M10** | （可选）Streamlit 壳 | 上传 → 勾选 → 生成 → 下载跑通 | 等 M3 后、M8 期间 |
 
 **M0 出口明细**：15 个目录建好；`git init` 完成；`LICENSE`（当时为 Apache-2.0 全文；**已由 D-012 换成 `LICENSE.md` 的 PolyForm Noncommercial 1.0.0**）+ `NOTICE`（含"未包含他人代码"声明）；`repo\README.md`（对外：是什么 / 怎么跑 / 导航 / 数据声明）；`TOOLS.md` 骨架（只列待测项与计分维度，**不填任何数字**）；`AGENTS.md`；`STATUS.md`；`docs\plan.md`（本文）；`docs\plan-changes.md`（**只放规则，编号从冻结后开始**）；`docs\handoff.md`；`docs\phases\` 就位；`archive\final-plan-20261126.md` 已设只读；`.gitignore` 排除 `.venv/` `out.xlsx` `.env` `__pycache__/`（`assets\` 在仓库外，无需排除）。
