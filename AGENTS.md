@@ -25,7 +25,7 @@
 3. **一个 git 仓库**：本目录。子项目是目录，不是子仓库、不是子模块。
 4. **`assets\` 与 `archive\` 在仓库外**：前者是图片、台账与**模型权重**（`assets\models\`，来源与维度见 `cs-kb/MODELS.md`），后者是只读冻结件。都不进 git，也不需要写进 `.gitignore`。
 5. **`..\archive\` 只读**：冻结件永不修改、永不删除（Windows 上已设只读属性，别去取消）。
-6. **不改别人的项目**：`grounded-qa` 只读复用其运行实例；M6 允许只读它的启动与灌库文档两节。其它工作区外的项目一律不读。
+6. **不改别人的项目**：`grounded-qa` **只借镜像**（自带 compose、独立库与卷，不碰它的 `gq-*` 容器 / `gq-pgdata` 卷 / compose 文件）；M6 允许只读它的启动与灌库文档两节。其它工作区外的项目一律不读。
 7. **密钥**：放**工作区根**的 `llm.env`（`repo\` 之外，天然不进 git），不进仓库、不进聊天、不进文档。仓库里只有 `.env.example`。打包或分享整个工作区前先删掉它。
 8. **许可**：Apache-2.0，`LICENSE` + `NOTICE` 齐备。不把第三方代码拷进本仓库。
 9. **数据声明**：所有商品数据为自建样例，不是任何真实商家数据；`README.md` 与 `catalog/DATA-CARD.md` 必须写明。
@@ -35,7 +35,8 @@
 ## 环境事实
 
 - 本机跑，**不部署**。
-- `cs-kb` 用 **8081**（8080 已被占用）。
+- 端口：`cs-kb` api **8081**（8080 已被占用）、演示页 **8501**、本地向量服务 **8088**。
+- 本机模型在 `..\assets\models\`（`bge-m3` / `bge-reranker-v2-m3`），Python 环境 `..\.venv-embed\`；都**不进 git**，重建见 `cs-kb/MODELS.md`。
 - 服务器 `120.24.67.82` 本阶段**完全不用**：不登录、不动容器。
 - 出图原图与台账在仓库外：`..\assets\images\`、`..\assets\image-log.xlsx`。
 - Windows / PowerShell 5.1：`Get-Content` 默认按 ANSI 解码，中文会显示成乱码；要读文本用 `-Encoding UTF8`，或直接用编辑器读。
@@ -61,7 +62,7 @@ repo/
 ├─ prompts/       8 场景版本化提示词 + 变量表 + 负面清单 + CHANGELOG
 ├─ pipeline/      文案批量产线：CLI、export-map、并发与重试、成本记录
 ├─ eval/          评测集（40 款 × 3 场景）、盲评打分表、指标脚本、报告
-├─ cs-kb/         客服知识库：语料与分块、30 题测试集、评测结果、接入方案（不含引擎代码）
+├─ cs-kb/         客服知识库：deploy（compose/env/bootstrap）、serve（本地向量服务）、evals（30 题）、app.py（演示页）、REPORT / MODELS
 ├─ review/        周报与机会点矩阵
 ├─ sop/           三份 SOP，给不写代码的人看
 └─ portfolio/     项目展示页 + img/（3–5 张压缩成品图）
