@@ -6,7 +6,7 @@
 
 **M0–M9 全部封口，项目收尾。** 八个子项目交付完毕，GitHub + Gitee 双远端，展示页已上线。
 
-- 仓库：`E:\projects\garment-ai-ops\repo`（51 个提交），远端 GitHub + Gitee 同步
+- 仓库：`E:\projects\garment-ai-ops\repo`，远端 GitHub + Gitee 同步（看 `git log -1` 拿当前提交）
 - **展示页已上线**：`https://coldzeda.github.io/garment-ai-ops/`（Pages 从 `portfolio/` 发布，实测 200、4 张图全 200）
 - `catalog/` 七文件 + 60 张图；**`prompts/` 只剩 3 场景**（标题/五点/详情，D-009 删了 04–08）
 - `pipeline/` 可跑（3 场景）；`eval/` 120 条两臂
