@@ -23,9 +23,8 @@ LIMIT = 200 * 1024          # 每张 < 200 KB
 # (源文件, 输出名, 裁切框 None=不裁, 目标宽, 质量)
 JOBS = [
     (os.path.join(SCRATCH, "shot-workbench.png"), "ui-query.webp", (300, 35, 1440, 900), 1200, 82),
-    (os.path.join(SCRATCH, "shot-admin.png"), "ui-admin.webp", (300, 35, 1440, 900), 1200, 82),
+    (os.path.join(SCRATCH, "shot-admin.png"), "ui-admin.webp", (300, 100, 1440, 645), 1200, 82),
     (os.path.join(SCRATCH, "shot-refuse.png"), "ui-refuse.webp", (300, 35, 1440, 900), 1200, 82),
-    (os.path.join(ASSETS, "CO-2601", "main.png"), "product-coat.webp", None, 900, 80),
     (os.path.join(ASSETS, "KA-2601", "main.png"), "product-knit.webp", None, 900, 80),
 ]
 
