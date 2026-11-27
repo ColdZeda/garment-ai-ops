@@ -11,6 +11,9 @@ __pycache__/
 out.xlsx
 *.log
 
+# 客服查询台的「这条不对」记录：运行时数据，不是证据，不进 git
+cs-kb/flags.csv
+
 # 编辑器与临时草稿
 .vscode/
 .idea/

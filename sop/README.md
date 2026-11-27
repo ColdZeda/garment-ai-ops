@@ -50,11 +50,11 @@
 
 | 报错原文 | 原因 | 怎么办 |
 |---|---|---|
-| `未知场景: dtitle（可选 title, bullets, …）` | `--scenes` 拼错 | 用列出来的那 8 个名字 |
+| `未知场景: dtitle（可选 title, bullets, detail）` | `--scenes` 拼错，或用了已删掉的场景 | 现在只有这 3 个；原 `subtitle` / `script` / `cs_reply` / `after_sale` / `review_reply` 已删（D-009） |
 | `FileNotFoundError: [Errno 2] … 'catalog\nope.csv'` | `--input` 路径错 | 这是 Python 原始报错，意思就是"文件不存在" |
 | `提醒：输入表里没找到这些字段，按空值处理 -> 克重` | 表头名字对不上 | 改表头，或看 `pipeline\export-map.yaml` 认的别名 |
 | `模板变量在输入里没有值: 面料成分` | 某格是空的 | 补上 |
-| `cases.yaml 缺少 cs_reply 的样例` | 用了客服类场景但样例没配 | 找技术同事 |
+| `cases.yaml 缺少 cs_reply 的样例` | 用过已删除的客服 / 售后 / 评价场景 | 这三个场景已删，客服依据改走 `cs-kb` 知识库 |
 
 ### 3.3 服务类
 

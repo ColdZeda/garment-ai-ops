@@ -12,15 +12,13 @@ PROMPTS_DIR = os.path.join(REPO, "prompts")
 DEFAULT_ENV = os.path.join(WORKSPACE, "llm.env")
 
 # 场景键 -> (提示词文件, 中文名, 是否需要对话输入)
+# 只保留 3 个场景（标题 / 五点 / 详情）。原 04–08 已删除，理由见 docs/plan-changes.md D-009。
+# "是否需要对话输入" 这一位保留不动：现在三项都是 False，但它是场景表的既有语义，
+# 删掉它就要连带改 build_prompt 的分支逻辑，那是另一件事（D-009 明确不顺手做）。
 SCENES = {
     "title": ("01-title.md", "标题", False),
     "bullets": ("02-bullets.md", "五点", False),
     "detail": ("03-detail.md", "详情", False),
-    "subtitle": ("04-subtitle.md", "字幕", False),
-    "script": ("05-script.md", "口播", False),
-    "cs_reply": ("06-cs-reply.md", "客服", True),
-    "after_sale": ("07-after-sale.md", "售后", True),
-    "review_reply": ("08-review-reply.md", "评价回复", True),
 }
 
 # spu.csv 的品类 -> 提示词里的品类分支标题
@@ -89,6 +87,14 @@ def load_export_map():
 
 
 def load_cases():
+    """样例对话。06/07/08 三个场景删除后已经没有调用方，文件也一并删了。
+
+    这里故意不删函数、只加"文件不在就返回空表"的容错：
+    ① `Runner.__init__` 无条件调它，删函数就得改 Runner（属于 dialogue 分支机制，D-009 不许顺手动）；
+    ② 别人只拷走 `pipeline/` 不带 yaml 时，不会抛 FileNotFoundError。
+    """
     p = os.path.join(os.path.dirname(__file__), "cases.yaml")
+    if not os.path.isfile(p):
+        return {}
     with open(p, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return yaml.safe_load(f) or {}

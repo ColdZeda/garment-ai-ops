@@ -1,4 +1,4 @@
-# SOP 02 · 客服知识库维护
+﻿# SOP 02 · 客服知识库维护
 
 > **给谁看**：运营。会敲命令就行。
 > **多久做一次**：加 FAQ 按需，改政策在上新政策时。
@@ -73,11 +73,33 @@ docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FRO
 >
 > （实测：同名文件内容改一个字重灌，文档从 3 份变 4 份，块从 54 变 57。旧的两块还在。）
 
+**用管理页删**（推荐，运营自己就能做）：
+
+```powershell
+.\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\admin.py --server.port 8502 --server.address 127.0.0.1
+```
+
+打开 <http://127.0.0.1:8502> → 滚到「删除一份文档」→ 选 `upload/faq.md`。
+它会先把**将删掉什么**算给你看：
+
+```
+将删除：upload/faq.md
+文档 1 份
+连带删掉 41 块
+删完总块数：52 → 11（基线 52）
+```
+
+对得上就点「第一步：我要删这份」，再点「确认删除」。**中间可以取消。**
+删完块数会掉到 11（只剩政策那部分）——**这是正常的，别慌，下一步补回来。**
+
+> `--server.address 127.0.0.1` **不能省**。省了页面会拒绝服务（安全闸门），
+> 而且 Streamlit 会把端口开到所有网卡上。
+
+**技术同事才行**（页面打不开时）：直接用 SQL，删完块数同样会掉到 11：
+
 ```powershell
 docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '%faq.md';"
 ```
-
-应该回 `DELETE 1`。块数会掉到 11（只剩政策那部分）——**这是正常的，别慌，下一步补回来。**
 
 ### 第 3 步：灌新的
 
@@ -91,7 +113,7 @@ E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\faq.md
   状态：ready
 
 完成了。接下来：
-  1) 打开演示页 http://localhost:8501，问一句这份文档里才有的话，能答上就算真生效
+  1) 打开客服查询台 http://localhost:8501，问一句这份文档里才有的话，能答上就算真生效
   2) 跑回归：python repo\cs-kb\evals\run_eval.py
 ```
 
@@ -108,7 +130,7 @@ docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FRO
 
 ### 第 5 步：去页面问一句
 
-打开 <http://localhost:8501>，问**你刚加的那条的原文问法**，比如"你们发顺丰吗"。
+打开客服查询台 <http://localhost:8501>，问**你刚加的那条的原文问法**，比如"你们发顺丰吗"。
 
 - 答出来了，且下面引用的出处是 `FAQ Q41` → 成功
 - 答"查不到" → 没进去，回第 3 步看状态
@@ -122,11 +144,11 @@ docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FRO
 
 ```powershell
 # 1) 改 repo\catalog\policy.md
-# 2) 删旧的
-docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '%policy.md';"
+# 2) 删旧的：管理页 http://127.0.0.1:8502 → 删除一份文档 → 选 upload/policy.md
+#    （技术同事也可用 SQL：docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '%policy.md';"）
 # 3) 灌新的
 E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\policy.md
-# 4) 块数应该是 41 + 11 = 52 上下
+# 4) 总块数应该回到 41 + 11 = 52
 docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FROM chunks;"
 ```
 
@@ -175,13 +197,14 @@ E:\c\conda3\python.exe repo\cs-kb\evals\run_eval.py
 ### 回滚怎么做
 
 ```powershell
-# 删掉新的
-docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '%policy.md';"
-# 把 policy.md 用 git 退回上一版
+# 1) 用管理页删掉新的（http://127.0.0.1:8502 → 删除一份文档 → 选 upload/policy.md）
+#    技术同事也可以用 SQL：
+#    docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '%policy.md';"
+# 2) 把 policy.md 用 git 退回上一版
 cd E:\projects\garment-ai-ops\repo
 git diff catalog\policy.md      # 先看看改了什么
 git checkout -- catalog\policy.md
-# 重新灌回去
+# 3) 重新灌回去
 E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\policy.md
 ```
 
@@ -195,21 +218,32 @@ E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\policy.md
 | `登录失败（HTTP 401）` | 密码不对 | 检查 `llm.env` 里的 `ADMIN_PASSWORD` |
 | 卡在 `processing` 超过 5 分钟 | worker 死了 | `docker logs --tail 50 gk-worker` |
 | 状态是 `failed` | 切块失败，有错误信息 | 看 `error_message`，通常是文件编码不对（要 UTF-8） |
-| 块数是 90 多 | 新旧两版并存 | 按 §3 第 2 步删旧的再灌 |
-| 块数掉到 11 或 41 | 只灌了一半 | 再把另一份灌回来 |
-| 演示页答"查不到" | 库里是不是真没了 | §2 查块数；再问一句原文 |
+| 总块数是 90 多 | 新旧两版并存 | 按 §3 第 2 步删旧的再灌 |
+| 总块数掉到 11 或 41 | 只灌了一半 | 再把另一份灌回来 |
+| 查询台答"查不到" | 库里是不是真没了 | §2 查块数；再问一句原文 |
+| 管理页说「拒绝服务」 | 启动时没写 `--server.address 127.0.0.1` | 按它提示的那条命令重新起 |
 
-### 最要紧的一条：**这个知识库没有删除接口**
+### 最要紧的一条：**删除没有撤销，只能走管理页**
 
-管理页面上删不了文档。要删只能直接动数据库：
+API 里没有删除接口（只有 `GET` / `POST`），所以删除由管理页**直连数据库**完成。
+它做了三层保护，别绕开：
+
+1. **选中文档后先只读查询**，把「删几份文档 / 连带删几块 / 删完总块数」显示出来；
+2. **两步确认**：先点「第一步：我要删这份」，再点「确认删除」，中间可以取消（实测取消后库没被动过）；
+3. 删完立刻显示新的总块数，让你一眼看出是不是删多了。
+
+删一份文档，它下面的块会**自动一起删**（数据库层面是级联删除），不用手动清块。
+
+**技术同事才用的 SQL 兜底**（页面打不开时）：
 
 ```powershell
+# 先只查不删，确认到底命中几行
+docker exec gk-postgres psql -U garment -d garment_qa -c "SELECT filename FROM documents WHERE filename LIKE '%faq.md';"
+# 确认无误再删
 docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '<文件名的一部分>';"
 ```
 
-删一份文档，它下面的块会**自动一起删**（数据库层面设了级联删除），不用手动清块。
-**但这个动作没有撤回**。执行前先把 `LIKE` 那一段收窄——`'%faq.md'` 只删 faq，
-写成 `'%'` 就把整个知识库清空了。
+`DELETE` 没有确认提示，`LIKE` 写成 `'%'` 就把整个知识库清空了。
 
 **删之前先跑一遍不带 `-c` 的查询，确认你要删的到底是几行：**
 
@@ -248,3 +282,4 @@ docker exec gk-postgres psql -U garment -d garment_qa -c "SELECT filename FROM d
 > 记录卡在哪。见 [`README.md`](README.md) §4。
 >
 > 空着就意味着：本文"不懂技术的人能照做"这句**还没被验证过**。
+

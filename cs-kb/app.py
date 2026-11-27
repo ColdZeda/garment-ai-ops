@@ -1,137 +1,149 @@
 # -*- coding: utf-8 -*-
-"""客服知识库演示页（Streamlit）。
+"""客服查询台（Streamlit）—— 给客服用的内部辅助工具。
 
-输入一个问题 → 显示答案 → **答案下方列出引用来源**（FAQ Q21 / 政策 P3 这种）。
-没有引用的答案按评测口径算"不可用"，所以引用不是装饰，是判据的一部分。
+定位见 `docs/plan-changes.md` D-009：**这不是对买家的客服机器人**。
+客服遇到不会答的问题，来这里查依据，自己回客户。
 
-为什么用 Streamlit 而不是静态页：浏览器直接 fetch 我们的 api 会被 CORS 挡住，
-Streamlit 在服务端转发，没有这个问题。
+四件事：答案与引用原文并排、一键复制纯文本、「这条不对」记本地、拒答给可操作提示。
 
-本机跑、不部署：
-    ..\..\.venv-embed\Scripts\streamlit.exe run cs-kb/app.py --server.port 8501
+不做：聊天记录持久化、多轮对话、登录（API token 是基础设施，不是界面功能）。
+
+本机跑：
+    .\\.venv-embed\\Scripts\\streamlit.exe run repo\\cs-kb\\app.py --server.port 8501
 """
-import json
 import os
-import re
-import urllib.parse
-import urllib.request
+import sys
 
 import streamlit as st
 
-API = os.environ.get("KB_API", "http://localhost:8081/api/v1")
-HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import kblib  # noqa: E402
 
+THRESHOLD = float(kblib.kb_conf().get("ANSWER_MIN_SCORE", "0.60"))
 
-def load_password():
-    for p in (os.path.join(HERE, "..", "..", "llm.env"), os.path.join(HERE, "..", "llm.env")):
-        if os.path.isfile(p):
-            with open(p, encoding="utf-8") as f:
-                for line in f:
-                    if line.strip().startswith("ADMIN_PASSWORD="):
-                        return line.split("=", 1)[1].strip()
-    return os.environ.get("ADMIN_PASSWORD", "")
+st.set_page_config(page_title="客服查询台", page_icon="🧵", layout="wide")
 
+st.title("🧵 客服查询台")
+st.caption(
+    "**内部工具，不是给买家用的机器人。** 查到依据后，由你自己组织语言回客户。"
+    "答案下方的引用原文是你核对的地方 —— 引用对不上就别用这条答案。"
+)
 
-def login(email, password):
-    form = urllib.parse.urlencode({"username": email, "password": password}).encode()
-    req = urllib.request.Request(API + "/auth/login", data=form,
-                                 headers={"Content-Type": "application/x-www-form-urlencoded"})
-    return json.load(urllib.request.urlopen(req, timeout=30))["access_token"]
-
-
-def new_conversation(token):
-    req = urllib.request.Request(API + "/conversations", data=b"{}", method="POST",
-                                 headers={"Authorization": "Bearer " + token,
-                                          "Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=30))["id"]
-
-
-def ask(token, cid, question):
-    """接口是 SSE：先来一条 sources，再逐块 delta。"""
-    body = json.dumps({"question": question}).encode()
-    req = urllib.request.Request(API + "/conversations/%s/messages" % cid, data=body,
-                                 method="POST",
-                                 headers={"Authorization": "Bearer " + token,
-                                          "Content-Type": "application/json"})
-    resp = urllib.request.urlopen(req, timeout=180)
-    meta, parts, event = {}, [], None
-    for raw in resp:
-        line = raw.decode("utf-8").rstrip("\n")
-        if line.startswith("event:"):
-            event = line[6:].strip()
-        elif line.startswith("data:"):
-            payload = line[5:].strip()
-            if not payload:
-                continue
-            try:
-                obj = json.loads(payload)
-            except json.JSONDecodeError:
-                continue
-            if event == "sources":
-                meta = obj
-            elif event == "delta":
-                parts.append(obj.get("text", ""))
-    return meta, "".join(parts)
-
-
-def label(snippet):
-    """从切块面包屑里抠出可读的引用标签：FAQ Q21 / 政策 P3。"""
-    head = snippet.split("]")[0] + "]" if snippet.startswith("[") and "]" in snippet else snippet[:50]
-    m = re.search(r"Q(\d+)", head)
-    if m:
-        return "FAQ Q%d" % int(m.group(1))
-    m = re.search(r"P(\d+)", head)
-    if m:
-        return "政策 P%d" % int(m.group(1))
-    return head.strip("[]")[:40]
-
-
-st.set_page_config(page_title="客服知识库 · 演示", page_icon="🧵", layout="centered")
-st.title("客服知识库 · 演示")
-st.caption("本机演示，不对外。答案由知识库检索生成，**引用必须显示** —— 没引用的答案按评测口径算不可用。")
-
+# ---------------------------------------------------------------- 侧栏
 with st.sidebar:
     st.subheader("连接")
-    st.code(API, language=None)
-    email = st.text_input("管理员邮箱", value="kb-admin@local")
-    if "token" not in st.session_state:
-        try:
-            st.session_state.token = login(email, load_password())
-            st.success("已登录")
-        except Exception as e:  # noqa: BLE001
-            st.error("登录失败：%s" % e)
-    else:
-        st.success("已登录")
-    st.caption("阈值 ANSWER_MIN_SCORE 在 `cs-kb/deploy/kb.env`，改了要重启 api。")
+    token, err = None, None
+    try:
+        token = kblib.api_login()
+        st.success("已连接 · %s" % kblib.API)
+    except Exception as e:  # noqa: BLE001
+        st.error(str(e))
+        st.code("cd repo\\cs-kb\\deploy; docker compose up -d", language="powershell")
 
-q = st.text_input("问点什么", placeholder="例：7 天无理由从哪一天开始算？")
-if st.button("提问", type="primary") and q.strip():
-    token = st.session_state.get("token")
-    if not token:
-        st.error("还没登录成功")
+    st.divider()
+    st.caption("拒答阈值 **%.2f**（`cs-kb/deploy/kb.env` 的 `ANSWER_MIN_SCORE`）" % THRESHOLD)
+    st.caption("低于阈值就拒答 —— 这是**正确行为**，不是故障。")
+
+    st.divider()
+    st.subheader("纠错记录")
+    flags = kblib.read_flags()
+    st.caption("累计 %d 条，存在 `cs-kb/flags.csv`（不进 git）" % len(flags))
+    if flags:
+        with st.expander("看最近 5 条"):
+            for f in flags[-5:][::-1]:
+                st.markdown("**%s** ｜ %s" % (f.get("问题", ""), f.get("时间", "")))
+                if f.get("备注"):
+                    st.caption("备注：" + f["备注"])
+
+# ---------------------------------------------------------------- 提问
+if "last" not in st.session_state:
+    st.session_state.last = None
+
+with st.form("ask", clear_on_submit=False):
+    q = st.text_input("客户问了什么",
+                      placeholder="例：7 天无理由从哪一天开始算？",
+                      label_visibility="collapsed")
+    submitted = st.form_submit_button("查一下", type="primary", use_container_width=True)
+
+if submitted:
+    if not q.strip():
+        st.warning("先输入问题")
+    elif not token:
+        st.error("没连上知识库，看左边侧栏")
     else:
         with st.spinner("检索中…"):
             try:
-                cid = new_conversation(token)
-                meta, answer = ask(token, cid, q.strip())
+                meta, answer = kblib.api_ask(token, q.strip())
+                st.session_state.last = {"q": q.strip(), "meta": meta, "answer": answer}
             except Exception as e:  # noqa: BLE001
-                st.error("请求失败：%s" % e)
-                st.stop()
-        cites = meta.get("citations") or []
-        refused = bool(meta.get("refused"))
-        if refused:
-            st.warning("知识库里没有足够依据，已拒答（置信度 %.3f < 阈值）" % (meta.get("confidence") or 0))
-        st.markdown(answer or "_（空回答）_")
+                st.error("查询失败：%s" % e)
 
-        # 拒答时这些片段并没有支撑答案，标题必须区分开，否则会被当成"引用"读
-        st.subheader("参考片段（未采用）" if refused else "引用来源")
-        if refused:
-            st.caption("下面是检索到的最近片段，**没有一条达到阈值**，所以没有据此作答。")
-        if not cites:
-            st.error("**没有引用** —— 按评测口径这条算不可用")
+# ---------------------------------------------------------------- 结果
+last = st.session_state.last
+if last:
+    meta, answer, question = last["meta"], last["answer"], last["q"]
+    refused = bool(meta.get("refused"))
+    conf = float(meta.get("confidence") or 0)
+    cites = meta.get("citations") or []
+
+    st.divider()
+
+    if refused:
+        # 对客服有意义的话，而不是对买家说的"抱歉无法回答"
+        st.error(
+            "**知识库里没有这条依据 —— 建议转人工客服确认，不要凭印象回。**\n\n"
+            "置信度 %.3f，低于阈值 %.2f。" % (conf, THRESHOLD)
+        )
+        st.markdown(
+            "下面这些是检索到的最相近片段，**没有一条达到阈值，所以系统没有据此作答**。\n"
+            "它们是**给你参考的背景**，不是可以直接发给客户的答案 —— "
+            "里面没有你要的东西，就别硬凑。"
+        )
         for c in cites:
-            snip = (c.get("snippet") or "").replace("\n", " ")
-            st.markdown("- **%s**  `score %.3f`  %s" % (label(snip), c.get("score", 0), snip[:120]))
-        if cites:
-            st.caption("置信度 %.3f ｜ %s" % (meta.get("confidence") or 0,
-                                            "已拒答" if refused else "未拒答"))
+            crumb, body, tag = kblib.parse_snippet(c.get("snippet"))
+            with st.container(border=True):
+                st.markdown("**%s** ｜ 相似度 %.3f ｜ 未采用" % (tag, float(c.get("score") or 0)))
+                st.markdown(body)
+                if crumb:
+                    st.caption(crumb)
+        if not cites:
+            st.caption("连相近片段都没检索到。")
+        st.caption(
+            "反复出现这种情况，说明语料缺东西或问题问法不对 —— 看 `cs-kb/README.md` §维护。"
+        )
+    else:
+        left, right = st.columns([1, 1], gap="large")
+
+        with left:
+            plain = kblib.plain_text(answer)
+            st.subheader("给客户的回复")
+            st.markdown(kblib.strip_citations(answer) or "_（空回答）_")
+            st.caption("复制时用下面这个框的图标 —— 引用标记和 Markdown 记号都去掉了，"
+                       "粘到千牛/飞鸽里就是能直接发出去的字：")
+            st.code(plain or "", language=None)
+            st.caption("置信度 **%.3f**（阈值 %.2f）" % (conf, THRESHOLD))
+
+        with right:
+            st.subheader("引用原文 · %d 条" % len(cites))
+            st.caption("**逐条核对**：下面写的东西对得上客户的问题，才用左边的答案。")
+            if not cites:
+                st.error("**没有引用** —— 按评测口径这条算不可用，不要发给客户。")
+            for c in cites:
+                crumb, body, tag = kblib.parse_snippet(c.get("snippet"))
+                with st.container(border=True):
+                    st.markdown("**%s** ｜ 相似度 %.3f" % (tag, float(c.get("score") or 0)))
+                    st.markdown(body)
+                    if crumb:
+                        st.caption(crumb)
+
+    # ------------------------------------------------------------ 纠错
+    st.divider()
+    with st.expander("这条不对？记下来（只存本机 CSV，不写库）"):
+        note = st.text_area("哪里不对", placeholder="例：答案说的是普通款，但这个客户问的是预售款；"
+                                                   "或：引用的是 P3，但政策已经改成 P7 了",
+                            height=90, key="flag_note")
+        if st.button("记录这条", key="flag_btn"):
+            tags = [kblib.parse_snippet(c.get("snippet"))[2] for c in cites]
+            path = kblib.append_flag(question, kblib.plain_text(answer), conf, tags, note)
+            st.success("已记录到 %s" % path)
+            st.caption("攒够几条再一起去改语料或改判据，别一条一条改。")

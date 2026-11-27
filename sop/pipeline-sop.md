@@ -130,7 +130,7 @@ E:\c\conda3\python.exe -m pipeline run --scenes title,bullets,detail --out 上�
 
 | 你看到的 | 什么意思 | 怎么办 |
 |---|---|---|
-| `未知场景: dtitle（可选 title, bullets, detail, subtitle, script, cs_reply, after_sale, review_reply）` | `--scenes` 名字打错了 | 只能用右边那 8 个名字，逗号分隔，不要空格 |
+| `未知场景: dtitle（可选 title, bullets, detail）` | `--scenes` 名字打错了，或者用了一个**已经删掉的场景** | 现在只有 3 个：`title` / `bullets` / `detail`。逗号分隔，不要空格 |
 | `找不到模型配置: .scratch\nope.env（模板见 …\.env.example）` | `llm.env` 不在这 | 确认它在 `E:\projects\garment-ai-ops\llm.env`（**仓库外面那层**） |
 | `配置缺项: LLM_API_KEY` | `llm.env` 里少一行 | 照 `.env.example` 补齐 |
 | `LLM_API_KEY 还是占位符，请先填入真实 key` | 没把示例里的 `REPLACE...` 换掉 | 填真 key |

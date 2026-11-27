@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """往客服知识库灌一份文档：自动登录 → 上传 → 等切块与向量化完成。
 
 给不写代码的人用的唯一入口，配套步骤见 `sop/kb-maintenance.md`。
@@ -152,10 +152,11 @@ def main():
     print("  文档 id：%s" % doc.get("id"))
     wait_ready(a.base, token, doc.get("id"))
     print("\n完成了。接下来：")
-    print("  1) 打开演示页 http://localhost:8501，问一句这份文档里才有的话，能答上就算真生效")
+    print("  1) 打开客服查询台 http://localhost:8501，问一句这份文档里才有的话，能答上就算真生效")
     print("  2) 跑回归：python repo\\cs-kb\\evals\\run_eval.py")
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+
