@@ -67,6 +67,8 @@ def main():
     info.title = "说明"
     lines = [
         ("这是什么", ""),
+        ("", "**待评审的 120 条文案，就在本文件后面两个标签页：「评审A」「评审B」**（底部工作表标签）。"),
+        ("", "这一页只是说明书；数据不在这一页。两张评审表内容完全相同，各自独立打分。"),
         ("", "40 款 × 3 个场景（标题 / 五点 / 详情）= 120 条 AI 文案，顺序已随机打乱。"),
         ("", "评审只看文案本身，不需要知道用哪个模型、哪版提示词写的。"),
         ("", ""),
@@ -186,6 +188,8 @@ def main():
     t.cell(row=n + 4, column=1, value="提示：两人都填完后，这张表会自动出数；采纳率的分母固定 120。")
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)) or ".", exist_ok=True)
+    # 打开文件时默认停在评审页，而不是说明页 —— 否则第一眼看到的是说明书，会以为没数据
+    wb.active = wb.sheetnames.index("评审A")
     wb.save(a.out)
     print("条数:", n)
     print("输出:", os.path.abspath(a.out))
