@@ -89,7 +89,7 @@
 ```
 garment-ai-ops\                       工作区（不是仓库）
 ├─ README.md                           项目卡（给自己）：定位 + 导航 + 进度指针
-├─ repo\                               唯一 git 仓库，Apache-2.0
+├─ repo\                               唯一 git 仓库，PolyForm Noncommercial 1.0.0
 │  ├─ AGENTS.md                        红线 + 代码地图 + 文档索引（可公开）
 │  ├─ STATUS.md                        10 秒指针（滚动覆盖，不追加历史）
 │  ├─ README.md  TOOLS.md              对外说明 / 工具选型
@@ -114,7 +114,7 @@ garment-ai-ops\                       工作区（不是仓库）
 - **`assets\` 与 `archive\` 在仓库外**，天然不进 git；不需要、也不应该往 `.gitignore` 里写它们。
 - **`archive\` 只读**：冻结件永不修改、永不删除（Windows 上设只读属性，别去取消）。
 - **密钥**：放**工作区根目录**的 `llm.env`（与 `repo\`、`assets\`、`archive\` 同级，在任何 git 仓库之外），不进仓库、不进聊天、不进文档；仓库里只放 `.env.example`。**打包或分享整个工作区前要先删掉它。**
-- **许可**：Apache-2.0，`LICENSE` + `NOTICE` 齐备；`NOTICE` 写清"是否借鉴他人设计、是否包含他人代码"。
+- **许可**：**PolyForm Noncommercial 1.0.0**（源码可见、禁止商用；**不是** OSI 开源许可），`LICENSE` + `NOTICE` 齐备；`NOTICE` 写清"是否借鉴他人设计、是否包含他人代码"以及本地模型各自的许可（D-012）。
 - **能 diff 的进 `repo\`**（代码 / CSV / MD）；二进制大文件进 `assets\`；冻结件进 `archive\`。
 
 ### 2.3 命名与提交
@@ -327,7 +327,7 @@ M3 之后可选：M10 Streamlit 壳（不阻塞交付）
 | **M9** | 静态页 | 可打开；数字与 eval 一致；手机不塌 | 等 M4/M8 |
 | **M10** | （可选）Streamlit 壳 | 上传 → 勾选 → 生成 → 下载跑通 | 等 M3 后、M8 期间 |
 
-**M0 出口明细**：15 个目录建好；`git init` 完成；`LICENSE`（Apache-2.0 全文）+ `NOTICE`（含"未包含他人代码"声明）；`repo\README.md`（对外：是什么 / 怎么跑 / 导航 / 数据声明）；`TOOLS.md` 骨架（只列待测项与计分维度，**不填任何数字**）；`AGENTS.md`；`STATUS.md`；`docs\plan.md`（本文）；`docs\plan-changes.md`（**只放规则，编号从冻结后开始**）；`docs\handoff.md`；`docs\phases\` 就位；`archive\final-plan-20261126.md` 已设只读；`.gitignore` 排除 `.venv/` `out.xlsx` `.env` `__pycache__/`（`assets\` 在仓库外，无需排除）。
+**M0 出口明细**：15 个目录建好；`git init` 完成；`LICENSE`（当时为 Apache-2.0 全文，**已由 D-012 换为 PolyForm Noncommercial 1.0.0**）+ `NOTICE`（含"未包含他人代码"声明）；`repo\README.md`（对外：是什么 / 怎么跑 / 导航 / 数据声明）；`TOOLS.md` 骨架（只列待测项与计分维度，**不填任何数字**）；`AGENTS.md`；`STATUS.md`；`docs\plan.md`（本文）；`docs\plan-changes.md`（**只放规则，编号从冻结后开始**）；`docs\handoff.md`；`docs\phases\` 就位；`archive\final-plan-20261126.md` 已设只读；`.gitignore` 排除 `.venv/` `out.xlsx` `.env` `__pycache__/`（`assets\` 在仓库外，无需排除）。
 
 **砍单顺序**（时间不够时从下往上砍）：M10 → M9 简化为文档 → M7 只留一页 → M5 只做一次小样本 → **M1/M3/M4/M8 不砍**（对应本产线最硬的四条：商品库、产线、评测、SOP）。
 

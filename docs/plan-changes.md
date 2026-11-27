@@ -422,3 +422,39 @@
 这是单一余弦阈值 + 没有 rerank 的固有代价，**不是语料问题，不许为此调低 `ANSWER_MIN_SCORE`**。
 
 **连带**：管理页的基线从 52 改成 **90**（写死在 `page_admin.py`，不改会天天报"比基线少"）。
+---
+
+## D-012 许可从 Apache-2.0 换成 PolyForm Noncommercial 1.0.0（2026-11-28）
+
+**为什么改**
+
+用户要求「禁止别人拿去商用」。Apache-2.0 明确允许商用，做不到这件事，所以必须换协议 ——
+不是在 Apache 后面加一句补充说明，那种改法法律上站不住。
+
+**之前**：`LICENSE` 是 Apache-2.0 官方全文（11,358 字节）；`NOTICE` 里写着
+"按 Apache-2.0 §4 无需附加修改声明"；`AGENTS.md` 铁律 8、`plan.md` §2.2、`README.md` 都写 Apache-2.0。
+
+**现在**：
+
+| 项 | 改成 |
+|---|---|
+| `LICENSE` | **PolyForm Noncommercial 1.0.0** 全文（取自 spdx.org 官方文本，去掉了 markdown 的强调与锚点，标题层级保留）+ 首尾两行 `Required Notice` |
+| `NOTICE` | 首段换成非商业许可说明与"能不能商用"的一条判断；第三方四条保留；新增第 5 条讲本地模型权重（MIT / Apache-2.0，不随仓库分发，本项目的非商业许可不改变它们的许可） |
+| `AGENTS.md` 铁律 8 | 改为 PolyForm Noncommercial 1.0.0 |
+| `docs/plan.md` §2.1 / §2.2 / M0 出口 | 前两处改成新许可；M0 那处保留"当时是 Apache-2.0"，并标注由 D-012 换掉 |
+| `README.md` | 重写（原来还停在"M0 骨架，还没有可运行代码"），许可单独一节，写清能做什么、不能做什么 |
+| `portfolio/index.html` | 页脚由 Apache-2.0 改为 PolyForm Noncommercial 1.0.0 |
+
+**有意接受的两个代价**
+
+1. **它不再是 OSI 定义的开源项目。** GitHub 会把许可识别成 "Other / 未知"，也不会出现在
+   "Open Source" 筛选里。用户要的是"源码可见 + 禁止商用"，不是"开源"，这是等价交换。
+2. **已经发出去的副本收不回来。** Apache-2.0 一旦授权就是不可撤销的，谁在换协议之前 clone 过，
+   那一份仍可按 Apache-2.0 用。实际影响为零：仓库从建好到换协议之间没有对外发不过，
+   也没有 fork。
+
+**没动的**
+
+- `cs-kb/MODELS.md` 与 `docs/phases/m6.md` 里 `bge-reranker-v2-m3` 的 **Apache-2.0** —— 那是模型自己的
+  许可，与本仓库许可无关；`bge-m3` 是 MIT，同理。
+- `docs/phases/m0.md` 的记录 —— 阶段封口是历史，写的是当时的事实（那时确实是 Apache-2.0）。
