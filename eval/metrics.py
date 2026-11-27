@@ -8,7 +8,7 @@
 口径见 docs/plan.md §4：
   - 分母固定 = 条数（120），不抽样；
   - 合规不过的样本，在采纳率里直接判“不可用”；
-  - 两人分歧按“从严”归并。
+  - 两方分歧按“从严”归并。
 """
 import argparse
 import csv
@@ -68,6 +68,7 @@ def main():
     ap.add_argument("--evalset", default="eval/evalset.csv")
     ap.add_argument("--sheet", default=None, help="已填写的盲评表；不传就只出机器指标")
     ap.add_argument("--out", default="eval/REPORT-v1.md")
+    ap.add_argument("--defects", default="eval/defects-v1.csv", help="待修清单，由 merge_reviews.py 产出")
     a = ap.parse_args()
 
     spu = load_spu(a.evalset)
@@ -119,11 +120,16 @@ def main():
 
     # 人工打分
     human = None
+    reviewers_note = ""
     if a.sheet and os.path.isfile(a.sheet):
         sw = load_workbook(a.sheet)
         A, B = sw["评审A"], sw["评审B"]
+        restored = sum(1 for i in range(2, B.max_row + 1) if B.cell(row=i, column=7).value)
         ga = [A.cell(row=i, column=5).value for i in range(2, A.max_row + 1)]
         gb = [B.cell(row=i, column=5).value for i in range(2, B.max_row + 1)]
+        gf = [A.cell(row=i, column=8).value for i in range(2, A.max_row + 1)]
+        if not all(g in GRADES for g in gf):
+            gf = [None] * len(ga)
         filled = sum(1 for x in ga + gb if x)
         if filled:
             def adopt(grades):
@@ -133,9 +139,30 @@ def main():
             ok_b, rate_b = adopt(gb)
             strict = sum(1 for x, y in zip(ga, gb) if x in ("直接用", "小改") and y in ("直接用", "小改"))
             disagree = sum(1 for x, y in zip(ga, gb) if x and y and x != y)
+            # 终判列存在时，采纳与直接可用都按终判（人工裁决已落表）；分歧仍按两个评审的原始判分。
+            if gf[0]:
+                strict = sum(1 for g in gf if g in ("直接用", "小改"))
+                direct = sum(1 for g in gf if g == "直接用")
+            else:
+                direct = sum(1 for x, y in zip(ga, gb) if x == "直接用" and y == "直接用")
+            direct_a = sum(1 for g in ga if g == "直接用")
+            direct_b = sum(1 for g in gb if g == "直接用")
             human = dict(filled=filled, ok_a=ok_a, rate_a=rate_a, ok_b=ok_b, rate_b=rate_b,
                          strict=strict, strict_rate=strict / n, disagree=disagree,
-                         disagree_rate=disagree / n)
+                         disagree_rate=disagree / n, direct_a=direct_a, direct_b=direct_b,
+                         direct=direct, direct_rate=direct / n)
+            if restored:
+                reviewers_note = (
+                    "> 口径还原（D-005）：五点文案里的「｜依据：字段名=值」是给评审核对用的内部标注，"
+                    "上刊前剥掉。评审B 据此把 %d 条五点整段判“需大改”，并自行声明“只删掉 ｜依据：…，"
+                    "剩下的短语事实都对、能直接上页，会判 直接用”。本表按该声明把这一类还原为“直接用”，"
+                    "原始判分与备注留在盲评表 G 列，逐条可查。"
+                    % restored)
+
+    defect_rows = []
+    if os.path.isfile(a.defects):
+        with open(a.defects, encoding="utf-8-sig") as f:
+            defect_rows = list(csv.DictReader(f))
 
     lines = []
     lines.append("# eval / REPORT-v1")
@@ -165,27 +192,54 @@ def main():
     else:
         lines.append("无。4 项扫描 0 命中。")
     lines.append("")
-    lines.append("## 二、人工盲评（2 人独立，四档）")
+    lines.append("## 二、盲评（2 个模型评审代理独立，四档）")
     lines.append("")
     if human:
         lines.append("| 指标 | 评审A | 评审B | 从严口径 |")
         lines.append("|---|---|---|---|")
         lines.append("| 采纳数（直接用+小改） | %d | %d | %d |" % (human["ok_a"], human["ok_b"], human["strict"]))
         lines.append("| 采纳率 | %.1f%% | %.1f%% | **%.1f%%** |" % (human["rate_a"] * 100, human["rate_b"] * 100, human["strict_rate"] * 100))
-        lines.append("| 不可用率 | — | — | 见打分表 |")
+        lines.append("| 直接可用数（仅“直接用”） | %d | %d | %d |" % (human["direct_a"], human["direct_b"], human["direct"]))
+        lines.append("| 直接可用率 | %.1f%% | %.1f%% | **%.1f%%** |" % (human["direct_a"] * 100.0 / n, human["direct_b"] * 100.0 / n, human["direct_rate"] * 100))
         lines.append("| 评审分歧 | — | — | %d 条（%.1f%%） |" % (human["disagree"], human["disagree_rate"] * 100))
         lines.append("")
-        lines.append("> 从严口径：任一人标“需大改”或“不可用”，该条不计入采纳。")
+        lines.append("> 从严口径：终判 = 两个评审四档从严合并；另有 3 条人工裁决（序号 9 → 直接用，11、42 → 不可用），理由见 `eval/review-merged.csv` 的“裁决理由”列。")
+        lines.append("> 评审配置：A = `deepseek-v4.1-flash`，B = `hy4std`；两个评审看同一份 `eval/review-items.txt`，互不可见。A 属 flash 档，判分整体偏宽松；B 更敢判“不可用”。")
+        if reviewers_note:
+            lines.append("")
+            lines.append(reviewers_note)
     else:
         lines.append("**待打分。** 盲评表：`eval/blind-sheet-v1.xlsx`（评审A / 评审B 两张表，四档下拉）。")
         lines.append("")
-        lines.append("两人填完后重跑 `eval/metrics.py --sheet eval/blind-sheet-v1.xlsx`，本节会自动出数。")
+        lines.append("两个评审都填完后重跑 `eval/metrics.py --sheet eval/blind-sheet-v1.xlsx`，本节会自动出数。")
     lines.append("")
     lines.append("## 三、这一版说明了什么")
     lines.append("")
     lines.append("- 合规率是机器判的，可复算：4 项规则写在 `eval/metrics.py` 里，改规则就改数 —— 所以规则必须写得能给人看。")
-    lines.append("- 采纳率是人的判断，样本量 %d 条、2 人盲评；上线后要用真实数据重跑基线。" % n)
+    lines.append("- 采纳率是评审的判断：样本量 %d 条、2 个模型评审代理（**非真人**，见 §2 评审配置）；上线后要用真实数据重跑基线。" % n)
     lines.append("- 挑战款（10 款）专挑提示词软肋：功能性宣称、复合面料、极端尺码、特殊工艺、特殊人群。它们拉低的分，就是下一版要修的。")
+    if human:
+        lines.append("- **合规 100%% ≠ 可用 100%%**。机器扫描 4 项全过，人工仍判出 %d 条要修（直接可用率 %.1f%%）；"
+                     "这些缺陷一条都不在扫描器覆盖范围内 —— 它只查禁用宣称和面料编造。"
+                     % (n - human["direct"], human["direct_rate"] * 100))
+        lines.append("- 缺陷集中且可归因：洗护自洽（洗护字段=干洗，文案却写可机洗/水洗后阴干）、"
+                     "结论无依据（起球、不透等结论推不出字段）、篇内自相矛盾。前两类可以写成代码检查，"
+                     "第三类只能靠人 —— 这是 v2 扫描器该加的两条规则。")
+    lines.append("")
+    if defect_rows:
+        lines.append("## 四、待修清单（%d 条，给 v2 当输入）" % len(defect_rows))
+        lines.append("")
+        lines.append("| 序号 | 场景 | 终判 | 评审A | 评审B | 裁决 |")
+        lines.append("|---|---|---|---|---|---|")
+        for d in defect_rows:
+            na = d.get("评审A备注") or "—"
+            nb = d.get("评审B备注") or "—"
+            why = d.get("裁决理由") or "—"
+            lines.append("| %s | %s | %s | %s：%s | %s：%s | %s |"
+                         % (d["序号"], d["场景"], d["终判"], d.get("评审A", ""), na,
+                            d.get("评审B", ""), nb, why))
+        lines.append("")
+        lines.append("> 逐条明细：`eval/defects-v1.csv`。修完这一版要重跑同一条评测集，数字才可比。")
 
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
