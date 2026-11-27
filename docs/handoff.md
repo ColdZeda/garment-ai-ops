@@ -3,64 +3,61 @@
 > 接手第一步：读 `../AGENTS.md` → `../STATUS.md` → 本文件。
 > 本文件只记"这一轮停在哪"，**滚动覆盖**；详细过程进 `phases/mN.md`。
 
-## 当前状态（2026-11-27，M5 已封口）
+## 当前状态（2026-11-27，M6 收尾待确认）
 
-- 阶段：**M5 完成，等用户定下一步**（M6 客服知识库 / M5 第二件事）
-- 仓库：本地 git，无远端；`docs/phases/m5.md` 已封口
-- 上下文提醒：本轮对话很长，用户可能随时手动 compact —— 本文件就是给那一刻用的
+- 阶段：**M6 主链路已通，等确认封口**；M5 已封口
+- 仓库：本地 git，无远端；`docs/phases/m6.md` 收尾中（证据已填，出口条件待对照）
+- **有三个东西正在本机跑着**（重启电脑就没了，见下面「怎么重新起来」）
 
 ## 刚做完
 
-- `eval/metrics.py`：新增**质量规则层**（R1 洗护自洽 / R2 结论无据），与硬合规分栏出数
-- `eval/quality_check.py`（新）：验尺子，拿 v1 的 120 条比对验收集
-- `eval/report_ab.py`（新）：从两份 xlsx 现算 A/B，生成 `eval/REPORT-ab.md`
-- `prompts/01-title.md`、`02-bullets.md`、`03-detail.md` → **v2**；`pipeline/writer.py` 五点拆两列
-- `docs/plan-changes.md` **D-006**：判定线改机器判据 a–e；`plan.md` §4.3、§7 同步
-- `docs/phases/m5.md` 封口；STATUS 更新
+- `assets\models\`：`bge-m3`（MIT）+ `bge-reranker-v2-m3`（Apache-2.0），各 2.2 GB，仓库外
+- `..\.venv-embed\`：torch 2.6.0+cu124 + sentence-transformers + streamlit
+- `cs-kb/deploy/`：`garment-kb` compose（api 8081 / pg 55433 / redis 56380）+ `kb.env`
+- `cs-kb/serve/embed_server.py`：本地 bge-m3 包成 OpenAI 兼容 `/v1/embeddings`
+- `cs-kb/evals/`：`eval-30.csv`（20 可答 + 10 不可答）、`run_eval.py`、`results-30.csv`
+- `cs-kb/app.py`：Streamlit 演示页，答案下方列引用（FAQ Q21 / 政策 P1）
+- `cs-kb/REPORT.md`、`cs-kb/MODELS.md`、`cs-kb/README.md`
+- `docs/phases/m6.md`（收尾中）、`plan-changes.md` D-007 / D-008
 
 ## 实测数字（别记错）
 
 ```
-判定线 a–e 全过 → v2 赢（回归验证）
-R1 5→0   R2 5→0   硬合规 0→0   格式 120/120
-成本 v1 0.2428 元 / v2 0.2989 元（单条 0.00202 → 0.00249）
-五点字数 113→36 是拆分所致；详情 350→339（30 条抽检，没写瘪）
-缺陷 12 → 13（机器新发现序号 77「不透光，内搭无需额外衬裙」）
-鲁棒性：扰动 30 条 → 90 条输出 0 命中；起球类 3 次全放行；旧文案配新字段 10/10 抓得住
+语料      52 块 = faq.md 41 + policy.md 11，1024 维，按标题切、带面包屑
+评测      30 题：可答 20/20、不可答 7/10 正确拒答 = 27/30（90%）
+阈值      ANSWER_MIN_SCORE=0.60（自己扫出来的；0.65 合计相同但误杀 1 条可答）
+漏拒 3 条  #30 快递单号 0.774（内容上其实答对了，只是 flag 没置）
+           #23 定制改衣 0.654、#26 货到付款 0.624（真漏）
 ```
 
-**已知待打磨（本轮不动提示词）**：单层款被标"外层"（「对象绑定」过度应用，序号 31/32/77/100/108）；五点第 5 条偏短。
+## 怎么重新起来（重启后按顺序）
 
-## 下一步第一条命令
-
-```bash
-cd repo
-python eval/quality_check.py --baseline                      # 尺子是否还准
-python eval/quality_check.py --run .scratch/ab-run-v2b.xlsx  # v2 应全 0
-python eval/report_ab.py                                     # 复算 REPORT-ab.md
+```powershell
+cd E:\projects\garment-ai-ops
+# 1) 向量服务（占用 GPU，约 1.1 GB 显存）
+.\.venv-embed\Scripts\python.exe repo\cs-kb\serve\embed_server.py --port 8088
+# 2) 服务栈
+cd repo\cs-kb\deploy; docker compose up -d
+# 3) 演示页
+cd E:\projects\garment-ai-ops
+.\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\app.py --server.port 8501
+# 4) 复跑评测
+python repo\cs-kb\evals\run_eval.py
 ```
 
-`ab-run-v2b.xlsx` 在 `.scratch/`（不进 git）。要重跑 v2：先确认 `llm.env` 在位，再
-`python -m pipeline run --input eval/evalset.csv --out .scratch/ab-run-v2c.xlsx --scenes title,bullets,detail`。
-
-**不要重跑 v1**（`.scratch/eval-run.xlsx`），它是冻结基线，重跑会漂掉 M4 的数字。
+停止：`docker compose stop`；**`down` 永远不加 `-v`**（会删 `gk_pgdata`，52 块语料就没了）。
 
 ## 未决事项（compact 后要记得问用户）
 
-1. **下一步做什么**：M6 客服知识库 / M5 第二件事（泛化验证集 / 下一轮迭代）
-2. **04–08 五个场景要不要同步 v2 的四条硬约束**（本次未评，改了没东西验）
-3. 第二路可比模型（`TOOLS.md` §1 仍只有一路；`hy4std` 是个候选，但没实测过生成能力）
-4. 是否补真人盲评校准
-5. 商品图未逐张核对；`cs-kb` 的 8081 未验证
+1. **M6 封口**：出口条件还没逐条对照给用户看
+2. **要不要开 rerank**：本地 bge-reranker 已就绪，但它的客户端要百炼原生协议，得写转换层；开了能修掉 2 条真漏拒
+3. **04–08 五个提示词场景**要不要同步 v2 的硬约束（本次未评）
+4. 第二路可比模型（`TOOLS.md` §1）；真人盲评校准
 
 ## 已拍板、且已落地
 
-- 文案按款跑；提示词按场景 × 4 支品类（客服/售后/评价不分支）
-- `deepseek-flash` + `reasoning_effort=none`（开思考会让正文截断且贵 7.5 倍）
-- 续跑靠 `_input_hash` 签名去重，不重复计费
-- 评测口径：120 条全评、分母固定、合规不过直接判"不可用"；采纳率与直接可用率都报
-- 评审 = 2 个模型代理（不同厂商），不写"2 人"
-- 五点 `｜依据：` 是内部溯源（v1）；**v2 起拆成 `五点依据` 独立列，上刊只取 `五点`**
-- **A/B 判定线 = 机器判据 a–e**，缺一条判负；配 12 条抽检且 **v1/v2 并排看**
-- `cs-kb` 自带 compose `garment-kb`，只借镜像；`portfolio` 中文叫项目展示页
-- 产线是**纯文本进**，不喂图片（防编造、可复算）
+- 复用方式 = 自带 compose 只借镜像（D-003 / D-007）；模型放 `assets\models\`（D-008）
+- **不抄它的默认值**：阈值、切分、限流全部按我们自己的语料/模型重定
+- 他的 `app.db.seed` 不用（会灌家具订单并整批回滚），租户与管理员自建
+- 评审 = 2 个模型代理；A/B 判定线 = 机器判据 a–e；五点 `依据` 拆成独立列
+- 产线纯文本进，不喂图片
