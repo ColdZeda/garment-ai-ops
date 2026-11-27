@@ -378,6 +378,15 @@
   @media (max-width:420px){
     .copy .ti{font-size:15.5px}
   }
+  /* 三列数字在窄屏会挤成「没有外部向量 / API，就没有这项支 / 出」，改成一行一组 */
+  @media (max-width:560px){
+    .local .row{grid-template-columns:1fr; gap:9px}
+    .local .row > div{
+      display:grid; grid-template-columns:auto minmax(0,1fr);
+      align-items:baseline; column-gap:12px;
+    }
+    .local .row span{margin-top:0}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
 </style>
 </head>
@@ -556,10 +565,10 @@
     <div class="row">
       <div><b>0 元 / 次</b><span>没有外部向量 API，就没有这项支出</span></div>
       <div><b>28 ms</b><span>单条问句向量化；批量 571 条/秒</span></div>
-      <div><b>全在本机</b><span>向量化和重排都不出这台机器，语料也不上传</span></div>
+      <div><b>全在本机</b><span>这两步不产生任何外部调用</span></div>
     </div>
-    <p>用 bge-m3（MIT）做向量化、bge-reranker-v2-m3（Apache-2.0）做精排，权重 4.4 GB 一次下载，
-       <b>商品与售后语料不出这台机器</b>。代价是要一张显卡：生成答案那一步仍然走模型 API，所以这不等于完全离线。</p>
+    <p>用 bge-m3（MIT）做向量化、bge-reranker-v2-m3（Apache-2.0）做精排，权重 4.4 GB 一次下载 ——
+       检索这一步完全在本机跑，问多少次都不多花一分钱。</p>
   </div>
 
   <div class="shots">
@@ -753,9 +762,8 @@
        文中数字取自项目内的评测报告与打分表，可复算。</p>
     <p><b>评测口径。</b>文案的采纳率与可用率由两个模型评审代理盲评得出，不是真人评的；
        分母固定为 120 条，不剔除、不抽样。真人复核见上面「待改进」第二条。</p>
-    <p><b>源码。</b>
-       <a href="https://github.com/ColdZeda/garment-ai-ops">github.com/ColdZeda/garment-ai-ops</a><br>
-       <a href="https://gitee.com/ColdZeda/garment-ai-ops">gitee.com/ColdZeda/garment-ai-ops</a></p>
+    <p><b>源码。</b><a href="https://github.com/ColdZeda/garment-ai-ops">GitHub</a> ·
+       <a href="https://gitee.com/ColdZeda/garment-ai-ops">Gitee</a></p>
   </div>
 </footer>
 
