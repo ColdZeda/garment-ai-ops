@@ -78,18 +78,9 @@ garment-ai-ops/          ← 工作区（自己建一个空目录）
 
 ## 许可
 
-**PolyForm Noncommercial License 1.0.0** —— 全文见 [`LICENSE`](LICENSE)，原始地址
-<https://polyformproject.org/licenses/noncommercial/1.0.0>。
+[**PolyForm Noncommercial License 1.0.0**](LICENSE.md) —— 源码可见，**禁止商用**。
 
-| 可以 | 不可以 |
-|---|---|
-| 读、学、自己跑、改、做自己的实验或作品 | **拿去卖**，或用在任何公司的业务里（含内部工具） |
-| 在非商业项目里引用、二次分发（需带上同一份许可） | 删掉许可声明后重新发布 |
-
-需要商用请先联系作者单独授权。
-
-这不是一个 OSI 认可的开源许可 —— 它是「源码可见 + 禁止商用」。第三方情况见 [`NOTICE`](NOTICE)：
-本仓库不含第三方代码；本地模型权重不随仓库分发，各自遵循 MIT / Apache-2.0。
+本仓库不含第三方代码；本地模型权重不随仓库分发，各自遵循 MIT / Apache-2.0，见 [`NOTICE`](NOTICE)。
 
 ## 数据声明
 

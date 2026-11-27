@@ -438,12 +438,14 @@
 
 | 项 | 改成 |
 |---|---|
-| `LICENSE` | **PolyForm Noncommercial 1.0.0** 全文（取自 spdx.org 官方文本，去掉了 markdown 的强调与锚点，标题层级保留）+ 首尾两行 `Required Notice` |
+| `LICENSE` → **`LICENSE.md`** | **PolyForm Noncommercial 1.0.0** 全文（取自 spdx.org 官方文本，去掉了 markdown 的强调与锚点，标题层级保留）+ 首尾两行 `Required Notice` |
 | `NOTICE` | 首段换成非商业许可说明与"能不能商用"的一条判断；第三方四条保留；新增第 5 条讲本地模型权重（MIT / Apache-2.0，不随仓库分发，本项目的非商业许可不改变它们的许可） |
 | `AGENTS.md` 铁律 8 | 改为 PolyForm Noncommercial 1.0.0 |
 | `docs/plan.md` §2.1 / §2.2 / M0 出口 | 前两处改成新许可；M0 那处保留"当时是 Apache-2.0"，并标注由 D-012 换掉 |
-| `README.md` | 重写（原来还停在"M0 骨架，还没有可运行代码"），许可单独一节，写清能做什么、不能做什么 |
+| `README.md` | 重写（原来还停在"M0 骨架，还没有可运行代码"），许可单独一节，**只写协议名 + 禁止商用 + 链接**，不复述条款 |
 | `portfolio/index.html` | 页脚由 Apache-2.0 改为 PolyForm Noncommercial 1.0.0 |
+
+**为什么改名 `LICENSE.md`**：GitHub 的 License 页对无扩展名的 `LICENSE` 走纯文本渲染，`#` `##` 会原样显示；改成 `.md` 才会按标题排版。文件首行放协议名，`Required Notice` 放末尾。
 
 **有意接受的两个代价**
 

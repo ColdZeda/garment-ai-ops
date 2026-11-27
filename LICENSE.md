@@ -1,4 +1,3 @@
-Required Notice: Copyright 2026 ColdZeda (https://github.com/ColdZeda/garment-ai-ops)
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
@@ -72,3 +71,6 @@ Your company is any legal entity, sole proprietorship, or other kind of organiza
 Your licenses are all the licenses granted to you for the software under these terms.
 
 Use means anything you do with the software requiring one of your licenses.
+
+-------------------------------------------------------------------------------
+Required Notice: Copyright 2026 ColdZeda (https://github.com/ColdZeda/garment-ai-ops)
