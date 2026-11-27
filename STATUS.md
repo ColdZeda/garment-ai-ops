@@ -8,7 +8,8 @@
 M7 已封口、M6 封口（客服 27/30）、M5 封口（v2 赢）。
 **八个子项目全部交付完毕 + 已推到 GitHub。**
 
-- 仓库：`E:\projects\garment-ai-ops\repo`，远端 `github.com/ColdZeda/garment-ai-ops`（**已推，main = 00413fd**）
+- 仓库：`E:\projects\garment-ai-ops\repo`，远端 GitHub + Gitee（都推到 `ad2e308`）
+- **展示页已上线**：`https://coldzeda.github.io/garment-ai-ops/`（Pages 从 `portfolio/` 发布，实测 200、4 张图全 200）
 - `catalog/` 七文件 + 60 张图；**`prompts/` 只剩 3 场景**（标题/五点/详情，D-009 删了 04–08）
 - `pipeline/` 可跑（3 场景）；`eval/` 120 条两臂
 - `cs-kb/`：**90 块语料 / 4 份文档**（FAQ 41 + 政策 11 + 尺码表 7 + 商品 31）、30 题 **27/30**、阈值 0.60、
@@ -38,8 +39,7 @@ M7 已封口、M6 封口（客服 27/30）、M5 封口（v2 赢）。
 ## 下一步
 
 1. **M9 是否确认封口**
-2. **GitHub Pages**：workflow 已推（`.github/workflows/pages.yml`），还需在仓库
-   Settings → Pages → Source 选 **GitHub Actions**，之后地址是 `https://coldzeda.github.io/garment-ai-ops/`
+2. ~~GitHub Pages~~ **已完成**：Source 已设为 GitHub Actions，`configure-pages` 补了 `enablement: true`，站点 200
 3. **Gitee 镜像**：`gitee.com` 可达，但**建仓要账号 + 实名**，我建不了。走「导入 GitHub 仓库」最省事
 4. **SOP 重写（A 案，用户已定）**：改成双击脚本 + 截图标注，见 `handoff.md`
 5. **部署**：若 Pages 打不开，整包静态文件可以放到服务器；`AGENTS.md` / `plan.md` 里"不部署"这句要一起改

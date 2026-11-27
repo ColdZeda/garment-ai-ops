@@ -34,7 +34,7 @@
 
 ## 环境事实
 
-- 本机跑，**不部署**。
+- **系统本机跑，不部署**；只有**展示页**发布在 GitHub Pages（`https://coldzeda.github.io/garment-ai-ops/`，由 `.github/workflows/pages.yml` 把 `portfolio/` 拷过去，不做构建）。
 - 端口：`cs-kb` api **8081**（8080 已被占用）、**客服知识库工作台 8501**（一个应用三页：查询台 / 纠错审批 / 知识库管理；进程里有数据库密码，**必须带 `--server.address 127.0.0.1` 启动**，否则会绑到所有网卡）、本地向量服务 **8088**。
 - 本机模型在 `..\assets\models\`（`bge-m3` / `bge-reranker-v2-m3`），Python 环境 `..\.venv-embed\`；都**不进 git**，重建见 `cs-kb/MODELS.md`。
 - 服务器 `120.24.67.82` 本阶段**完全不用**：不登录、不动容器。
