@@ -194,7 +194,8 @@ garment-ai-ops\                       工作区（不是仓库）
 
 **做**：把 `catalog` 的 FAQ + 政策 + 尺码表整理成语料，灌进已有的 `grounded-qa` 跑评估。**不写引擎、不复制代码。**
 
-**产出**：`corpus\`（分块 + 元数据）/ `chunking.md` / 30 题测试集 / 评测结果 / `INTEGRATION.md` / `README.md`（依赖路径、启动与灌库步骤）。
+**产出**：`corpus\build.py` + 生成物 `kb-size-chart.md` / `kb-products.md`（从 `catalog\` 的 CSV 生成，不手写）/ `chunking.md` / 30 题测试集 / 评测结果 / `INTEGRATION.md` / `README.md`（依赖路径、启动与灌库步骤）。
+语料共 **4 份 / 90 块**：FAQ 41 + 政策 11 + 尺码表 7 + 商品 31（D-011）。
 **界面（D-009 / D-010）**：一个 Streamlit 应用 `app.py`，三个页面侧栏切换 —— `page_query.py` 客服查询台 / `page_feedback.py` 纠错审批 / `page_admin.py` 知识库管理；单端口 **8501**，**必须绑 `127.0.0.1`**。
 
 **验收**：问"165cm/50kg 穿什么码"能给出带尺码表依据的答案；问一个库里没有的品牌问题，**明确拒答**；本机 **8081**（8080 是 `commerce-core` 的）。

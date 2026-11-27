@@ -11,15 +11,20 @@
 ## 1. 先搞清这套东西的结构
 
 ```
-商品资料（仓库里）                    知识库（数据库里）
-catalog\faq.md      40 条问答  ──灌──►   41 块
-catalog\policy.md   11 条政策  ──灌──►   11 块
-                                         ─────
-                                         52 块  ← 正常状态就是这个数
+商品资料（仓库里）                          知识库（数据库里）
+catalog\faq.md           40 条问答  ──灌──►   41 块
+catalog\policy.md        10 条政策  ──灌──►   11 块
+cs-kb\corpus\kb-size-chart.md  （生成）──灌──►   7 块   ← 6 个品类 + 前言
+cs-kb\corpus\kb-products.md    （生成）──灌──►  31 块   ← 30 款 + 前言
+                                               ─────
+                                               90 块  ← 正常状态就是这个数
 ```
 
+后两份**不是手写的**，是从 `catalog\size-chart.csv` 和 `catalog\spu.csv` 生成的 ——
+见 §10。改了那两个 CSV 要重新生成、重新灌。
+
 **改文件不等于改知识库。** 文件改了，库里还是旧的，必须重新灌。
-**反过来也一样**：删了文件，库里那 52 块还在，客服仍然答得出来。
+**反过来也一样**：删了文件，库里那 90 块还在，客服仍然答得出来。
 
 **唯一真相在库里，不在文件里。** 怀疑不一致时，查库（§2）。
 
@@ -33,10 +38,12 @@ E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --list
 ```
 
 ```
-库里现有 2 份文档：
-  id                                     filename               status   created_at
-  64c954a0-adaa-4139-b2f9-c5b2042d2356   upload/policy.md       ready    2026-11-27T14:41:21.094441Z
-  6e84e47d-0596-470b-b82e-e2ee47a7c712   upload/faq.md          ready    2026-11-27T14:30:21.237589Z
+库里现有 4 份文档：
+  id                                     filename                  status   created_at
+  64c954a0-adaa-4139-b2f9-c5b2042d2356   upload/policy.md          ready    2026-11-27T14:41:21.094441Z
+  6e84e47d-0596-470b-b82e-e2ee47a7c712   upload/faq.md             ready    2026-11-27T14:30:21.237589Z
+  05cdbe51-5dfb-4c32-beaf-66ac5521a5d5   upload/kb-size-chart.md   ready    2026-11-28T01:44:02.518473Z
+  368dc728-ded7-4586-8f75-2da22f1b7ce3   upload/kb-products.md     ready    2026-11-28T01:46:39.902118Z
 ```
 
 想看**块数**（这个才是回答问题时真正被检索的东西）：
@@ -45,7 +52,7 @@ E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --list
 docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FROM chunks;"
 ```
 
-正常应该是 `52`。不是 52，先别灌新的，往下看 §5。
+正常应该是 **`90`**。不是 90，先别灌新的，往下看 §1 那张表和第 7 节。
 
 ---
 
@@ -83,7 +90,7 @@ docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FRO
 将删除：upload/faq.md
 文档 1 份
 连带删掉 41 块
-删完总块数：52 → 11（基线 52）
+删完总块数：90 → 49（基线 90）
 ```
 
 对得上就点「第一步：我要删这份」，再点「确认删除」。**中间可以取消。**
@@ -122,8 +129,8 @@ E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\faq.md
 docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FROM chunks;"
 ```
 
-加了 1 条 FAQ，应该从 52 变成 53 左右（切块按标题切，多一条多一块）。
-**变成 90 多，说明你漏了第 2 步，旧的那份还在。**
+加了 1 条 FAQ，应该从 90 变成 91 左右（切块按标题切，多一条多一块）。
+**变成 130 多，说明你漏了第 2 步，旧的那份还在。**
 
 ### 第 5 步：去页面问一句
 
@@ -145,7 +152,7 @@ docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FRO
 #    （技术同事也可用 SQL：docker exec gk-postgres psql -U garment -d garment_qa -c "DELETE FROM documents WHERE filename LIKE '%policy.md';"）
 # 3) 灌新的
 E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\catalog\policy.md
-# 4) 总块数应该回到 41 + 11 = 52
+# 4) 总块数应该回到 90（41 + 11 + 7 + 31）
 docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FROM chunks;"
 ```
 
@@ -305,7 +312,44 @@ docker exec gk-postgres psql -U garment -d garment_qa -c "SELECT filename FROM d
 
 ---
 
-## 10. 真人验证记录
+## 10. 改尺码表或商品资料（那两个 CSV）之后
+
+尺码表和商品资料**不在仓库里那两份 md 中**，它们是从 CSV 生成的：
+
+| 事实源（改这个） | 生成出 | 灌进去 |
+|---|---|---|
+| `catalog\size-chart.csv` | `cs-kb\corpus\kb-size-chart.md` | 7 块 |
+| `catalog\spu.csv` | `cs-kb\corpus\kb-products.md` | 31 块 |
+
+改完 CSV 要**三步**，少一步都不生效：
+
+```powershell
+# 1) 重新生成（会覆盖 corpus 下那两份 md）
+E:\c\conda3\python.exe repo\cs-kb\corpus\build.py
+
+# 2) 先删旧、再灌新（不删就新旧并存，块数会翻倍）
+#    工作台侧栏「知识库管理」→ 删除 upload/kb-products.md → 再来一遍灌新的
+E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --file repo\cs-kb\corpus\kb-products.md
+
+# 3) 确认块数回到 90，然后跑回归
+docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FROM chunks;"
+E:\c\conda3\python.exe repo\cs-kb\evals\run_eval.py
+```
+
+两个坑：
+
+- **`spu.csv` 里有两列故意不进语料**：`卖点关键词` 和 `禁用宣称`。
+  前者是文案输入（混着"显瘦"这类要人复核的措辞），后者是**写文案的禁令**——
+  把"抗菌/免烫"灌进语料，检索到反而会诱导模型答"这款是抗菌的"，正好答反。
+  **不要"顺手补上"**，改 `build.py` 之前先想清楚这一点。
+- **只问款号容易被拒**（例：只打 `KA-2604`）。实测裸款号置信度 0.486、
+  带上问题（"KA-2604 的面料成分"）0.607、问名称（"焦糖棕慵懒廓形开衫是什么面料"）0.807。
+  这条是单一余弦阈值的固有边界，**不许为了它调低 `ANSWER_MIN_SCORE`** ——
+  让客服照着客户的原话问，分数自然够。
+
+---
+
+## 11. 真人验证记录
 
 > **这一栏还空着。** 需要一个没做过的人照着 §2–§5 独立走一遍（加一条 FAQ → 回归），
 > 记录卡在哪。见 [`README.md`](README.md) §4。

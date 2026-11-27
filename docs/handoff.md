@@ -9,7 +9,13 @@
 - 仓库：本地 git，无远端
 - **三个东西正在跑**：8088 向量服务 / 8081 api / **8501 客服知识库工作台**（三页）
 
-## 刚做完（M8b）
+## 刚做完（M8b + D-011 语料扩容）
+
+- **语料从 2 份补到 4 份 / 52 → 90 块**（D-011）：新增 `corpus/build.py`，从
+  `catalog/size-chart.csv` 生成 `kb-size-chart.md`（7 块）、从 `spu.csv` 生成 `kb-products.md`（31 块）
+- **复跑 30 题：仍是 27/30**，可答 conf 区间不变（0.638–0.867），只有 #28 置信度 +0.039
+- 管理页基线改 90；`cs-kb/REPORT.md` 追加 §七 记这次复跑
+
 
 - `docs/plan-changes.md` 新增 **D-009** 四条子项；`plan.md` 改了 6 处；改前快照存
   `..\archive\plan-20261128-0105.md`（只读）
@@ -43,7 +49,7 @@ Streamlit 只重跑 `app.py` / `page_*.py`，`sys.modules` 里的 `kblib` 不会
 ```
 产线       3 场景；1 款 × 3 场景 = 3 条，0 失败，0.007942 元，单条 0.002647 元
            dry-run 2 款 × 3 场景 = 6 条；--scenes subtitle 报 未知场景: subtitle（可选 title, bullets, detail）
-知识库     2 份 / 52 块（faq 41 + policy 11）；回归 27/30（复跑可能 26/30，判据抖）
+知识库     4 份 / 90 块（faq 41 + policy 11 + 尺码表 7 + 商品 31）；回归 **27/30**（语料翻倍后重跑不变）
 管理页     删除预览实测：文档 1 份 / 连带 41 块 / 52 → 11；点取消后库仍是 2 份 52 块
 本机闸门   server.address=None → 页面显示「拒绝服务」，并给出正确启动命令
 ```
@@ -75,7 +81,7 @@ cd E:\projects\garment-ai-ops
 E:\c\conda3\python.exe repo\cs-kb\evals\run_eval.py
 ```
 
-停止：`docker compose stop`；**`down` 永远不加 `-v`**（会删 `gk_pgdata`，52 块语料就没了）。
+停止：`docker compose stop`；**`down` 永远不加 `-v`**（会删 `gk_pgdata`，90 块语料就没了）。
 
 ## 未决事项（要问用户）
 

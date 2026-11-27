@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """页面：知识库管理。
 
 为什么要有这一页：`grounded-qa` 的 API 只有 `GET` / `POST /api/v1/documents`，
@@ -18,8 +18,8 @@ import streamlit as st
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kblib  # noqa: E402
 
-BASELINE = 52          # faq 41 + policy 11
-BASELINE_NOTE = "FAQ 41 + 政策 11"
+BASELINE = 90          # faq 41 + policy 11 + 尺码表 7 + 商品 31（D-011）
+BASELINE_NOTE = "FAQ 41 + 政策 11 + 尺码表 7 + 商品 31"
 
 st.title("🗄️ 知识库管理")
 st.caption("**删除不可撤销。** 这一页直接连数据库，所以整个应用只在本机开，也不做登录。")
