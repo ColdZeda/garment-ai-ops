@@ -243,6 +243,25 @@
   .local .row span{display:block; font-size:11.5px; color:#4d7c76; margin-top:4px; line-height:1.45}
   .local p{font-size:12.5px; color:#476f6a; margin:0; line-height:1.7}
 
+  /* 复用 */
+  .reuse{
+    margin-top:clamp(18px,2.8vw,24px); border:1px solid var(--line); background:var(--card);
+    border-radius:var(--r); padding:clamp(16px,2.4vw,21px); position:relative;
+  }
+  .reuse .tag2{
+    display:inline-block; font-size:10.5px; letter-spacing:.14em; color:var(--mut);
+    border:1px solid var(--line2); border-radius:4px; padding:1px 6px; margin-bottom:9px;
+  }
+  .reuse h3{font-size:14.5px; margin:0 0 9px}
+  .reuse p{font-size:13px; color:var(--sub); line-height:1.75; margin:0 0 11px}
+  .reuse ul{margin:0 0 11px; padding:0; list-style:none; display:grid; gap:7px}
+  .reuse li{font-size:13px; color:var(--sub); line-height:1.6; padding-left:15px; position:relative}
+  .reuse li::before{
+    content:""; position:absolute; left:0; top:.62em; width:5px; height:5px; border-radius:1px;
+    background:var(--teal-line);
+  }
+  .reuse .note{font-size:12px; color:var(--mut); margin:0; padding-top:11px; border-top:1px solid var(--line)}
+
   /* ---------- 复盘条形 ---------- */
   .bars{list-style:none; margin:0; padding:0}
   .bars li{
@@ -573,6 +592,19 @@
       删除前会先算出「连带删掉多少块、删完还剩多少」，再确认两次 —— <b>删了没有撤销</b>。</figcaption>
   </figure>
 
+  <div class="reuse">
+    <span class="tag2">复用</span>
+    <h3>问答引擎用的是我另一个自建项目</h3>
+    <p>检索、拒答判定、token 计量这一整套引擎来自 <b>grounded-qa</b> —— 我自己写的另一个项目
+      （Python + FastAPI + pgvector）。这里没有重写引擎，集中做它没有的那三件事：</p>
+    <ul>
+      <li><b>语料</b> 4 份 90 块，从商品表和政策文档生成，改一个字就能重灌</li>
+      <li><b>评测口径</b> 30 题 + 阈值标定，0.60 这条线是一题一题扫出来的</li>
+      <li><b>工作台三页</b> 查询台 / 纠错审批 / 知识库管理，直接连库</li>
+    </ul>
+    <p class="note">两边各跑各的容器、各用各的库和卷，不动原项目的任何东西。</p>
+  </div>
+
   <div class="aside t">
     <b>纠错不是终点。</b>采纳之后还得回去改语料、重灌、跑一次回归 ——
     否则同一行字第二天又会被答错。这条链路上每一步都有一个人能看见、能拦住。
@@ -666,26 +698,31 @@
 
 <section class="wrap">
   <div class="sec-hd">
-    <span class="n">05 · 边界</span>
-    <h2>哪里不行，先说在前面</h2>
-    <p>这些不是免责声明，是这套东西现在真实的适用范围。</p>
+    <span class="n">05 · 待改进</span>
+    <h2>还在排队的三件事</h2>
+    <p>现在能跑到哪一步，上面都写清了。剩下的是知道差什么、下一步打算怎么补 —— 不是免责声明，是待办。</p>
   </div>
 
   <ul class="limits">
-    <li><span class="m">数据</span><div><b>全部自建。</b>30 款商品、450 SKU、政策条款、尺码表都是照着真实服装电商的结构自己写的，内容虚构，不对应任何真实商家。</div></li>
-    <li><span class="m">评审</span><div><b>不是真人。</b>文案评测由两个模型评审代理盲评，不是两个人。上线前必须用真人校准一遍。</div></li>
-    <li><span class="m">模拟</span><div><b>运营数据是模拟的。</b>销量、退货、咨询频次结构真实、数字假，每一行都标了；排序对参数不敏感，但换成真数据仍要重跑。</div></li>
-    <li><span class="m">引擎</span><div><b>客服引擎不是本项目写的。</b>这里交付的是语料、评测口径和接入方案；运行只用既有引擎的本地镜像。</div></li>
-    <li class="hot"><span class="m">已知</span><div><b>有一档差距没修。</b>只报款号的极短问题（比如只发四位数货号）会被判成「查不到」——检索命中了正确的块，但置信度过不了阈值。是已知边界，不是故障。</div></li>
-    <li><span class="m">部署</span><div><b>只在本机跑。</b>没有多租户、没有权限体系、没有定时任务。这套东西的交付物是产线和证据，不是一个能卖给别人的系统。</div></li>
+    <li class="hot"><span class="m">检索</span><div><b>极短问题会被误判成「查不到」。</b>
+      只报四位数款号时，检索命中了正确的块，但置信度过不了 0.60 这条线。
+      下一步给款号加一条精确匹配分支，命中就直接给答案、绕过阈值。</div></li>
+    <li><span class="m">复核</span><div><b>真人复核这一步还没做。</b>
+      文案评测现在由两个模型评审代理盲评。上线前要用真人按同一套判据校准一遍，
+      这格在 SOP 的验证表里空着，等一个没参与过项目的人来填。</div></li>
+    <li><span class="m">范围</span><div><b>只服务一台机器。</b>
+      没有部署、没有权限体系、没有多租户 —— 现在是一个人用一台机器。
+      要做成能交给别人用的东西，这三件都得补，而这正是下一步要谈的。</div></li>
   </ul>
 </section>
 
 <footer>
   <div class="wrap" style="padding:0">
     <p><b>数据声明。</b>本站所有商品（30 款 / 450 SKU）、商品图、政策条款、尺码表均为自建样例，
-       不对应任何真实商家或商品；运营数据为模拟生成并已逐项标注。
+       不对应任何真实商家或商品；运营数据（销量 / 退货 / 咨询频次）为模拟生成并已逐项标注。
        文中数字取自项目内的评测报告与打分表，可复算。</p>
+    <p><b>评测口径。</b>文案的采纳率与可用率由两个模型评审代理盲评得出，不是真人评的；
+       分母固定为 120 条，不剔除、不抽样。真人复核见上面「待改进」第二条。</p>
     <p><b>仓库。</b>密钥、模型权重、出图原图都在版本库之外；仓库里只有样例数据、提示词、代码与报告。</p>
   </div>
 </footer>

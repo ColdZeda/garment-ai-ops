@@ -1,0 +1,35 @@
+# 只发布 portfolio/ 这一份静态页，不做构建、不跑测试。
+# 页面是单文件 + 4 张图，零外部依赖；这里只负责把它拷到 Pages。
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "portfolio/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: portfolio
+      - id: deployment
+        uses: actions/deploy-pages@v4
