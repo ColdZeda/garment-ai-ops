@@ -65,7 +65,7 @@ repo/
 ├─ cs-kb/         客服辅助知识库：deploy（compose/env/bootstrap）、serve（本地向量服务）、evals（30 题）、tools（ingest 灌库）、kblib（三页共用库）、app.py（**唯一入口 + 本机闸门 + 三页导航**）、page_query（查询台）、page_feedback（**纠错审批**）、page_admin（**知识库管理，能删**）、REPORT / MODELS
 ├─ review/        周报与机会点矩阵：gen_mock.py（模拟数据，唯一允许编数字的地方）、aggregate.py（数字账）、data/、两份 md
 ├─ sop/           三份 SOP + README（常见报错总表、真人验证记录表），给不写代码的人看
-└─ portfolio/     项目展示页 + img/（3–5 张压缩成品图）
+└─ portfolio/     项目展示页：index.html（单文件零依赖、窄屏自适应）+ img/（5 张压缩 WebP）+ mkimg.py
 ```
 
 > 只写到目录级。过期的地图比没有更糟 —— 结构变了先改这里，再开工。

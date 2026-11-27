@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服装电商 AI 内容产线 · 项目说明</title>
+<style>
+  :root{
+    --ink:#1c1c1e; --sub:#5b5b60; --line:#e6e6ea; --bg:#fbfbfc;
+    --card:#fff; --accent:#8c1d2e; --ok:#1f7a4d;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",
+         "Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  .wrap{max-width:880px; margin:0 auto; padding:clamp(24px,5vw,56px) clamp(16px,4vw,32px) 64px}
+  h1{font-size:clamp(26px,5.2vw,40px); line-height:1.3; margin:0 0 12px; letter-spacing:-.01em}
+  h2{font-size:clamp(19px,3.2vw,24px); margin:clamp(36px,6vw,56px) 0 14px; letter-spacing:-.01em}
+  h3{font-size:16px; margin:24px 0 8px}
+  p{margin:0 0 14px}
+  .lead{font-size:clamp(16px,2.6vw,19px); color:var(--sub); margin:0 0 8px}
+  .tag{display:inline-block; font-size:13px; color:var(--accent); border:1px solid currentColor;
+       border-radius:999px; padding:2px 10px; margin-bottom:18px}
+  strong{font-weight:650}
+  a{color:var(--accent)}
+
+  /* 三个数字 */
+  .figures{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:26px 0 8px}
+  @media (max-width:640px){ .figures{grid-template-columns:1fr} }
+  .fig{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 16px 14px}
+  .fig b{display:block; font-size:clamp(24px,5vw,32px); line-height:1.2; letter-spacing:-.02em}
+  .fig span{display:block; font-size:13px; color:var(--sub); margin-top:6px}
+  .fig em{display:block; font-size:12px; color:var(--sub); font-style:normal; margin-top:8px;
+          border-top:1px dashed var(--line); padding-top:8px}
+
+  /* 表格：宽屏是表，窄屏自动变卡片（三列挤在 390px 里没法读） */
+  .tbl{width:100%; border-collapse:collapse; background:var(--card); font-size:14.5px;
+       border:1px solid var(--line); border-radius:12px; overflow:hidden}
+  .tbl th,.tbl td{padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  .tbl th{background:#f4f4f6; font-weight:600; font-size:13.5px; color:var(--sub); white-space:nowrap}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl td:first-child{white-space:nowrap}
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  @media (max-width:640px){
+    .tbl thead{display:none}
+    .tbl,.tbl tbody,.tbl tr,.tbl td{display:block; width:100%}
+    .tbl{border-radius:12px}
+    .tbl tr{border-bottom:1px solid var(--line); padding:12px 14px}
+    .tbl tr:last-child{border-bottom:0}
+    .tbl td{border:0; padding:2px 0; white-space:normal}
+    .tbl td::before{content:attr(data-label); display:block; font-size:12px; color:var(--sub)}
+    .tbl td:first-child{font-size:16px; font-weight:650; margin-bottom:4px}
+    .tbl td:first-child::before{content:none}
+  }
+
+  /* 图 */
+  figure{margin:8px 0 26px}
+  figure img{display:block; width:100%; height:auto; border:1px solid var(--line);
+             border-radius:12px; background:#fff}
+  figcaption{font-size:13px; color:var(--sub); margin-top:8px}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:640px){ .two{grid-template-columns:1fr} }
+
+  ul{margin:0 0 16px; padding-left:1.1em}
+  li{margin:0 0 8px}
+  .box{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ok);
+       border-radius:10px; padding:14px 16px; margin:18px 0}
+  .warn{border-left-color:#b8860b}
+  .note{font-size:13.5px; color:var(--sub)}
+  hr{border:0; border-top:1px solid var(--line); margin:clamp(32px,6vw,52px) 0}
+  footer{font-size:13px; color:var(--sub)}
+  code{font-size:13px; background:#f1f1f4; padding:1px 5px; border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="tag">项目说明 · 全部为自建样例数据</div>
+
+  <h1>服装电商的 AI 内容产线：<br>批量写商品文案，再做一个客服能查的知识库</h1>
+  <p class="lead">
+    30 款商品、每款 3 个位置（标题 / 五点 / 详情），AI 一次写完；
+    客服遇到不会答的问题，来查它、拿依据、自己回客户。
+    <strong>查不到就直接说查不到。</strong>
+  </p>
+
+  <div class="figures">
+    <div class="fig">
+      <b>98.3%</b><span>文案采纳率<br>（118 / 120 条）</span>
+      <em>两名评审代理盲评，分母固定 120，不抽样</em>
+    </div>
+    <div class="fig">
+      <b>0.0025 元</b><span>单条文案成本</span>
+      <em>比上一版贵 23%，换掉了 10 条已知缺陷</em>
+    </div>
+    <div class="fig">
+      <b>90 条 / 53 秒</b><span>30 款 × 3 个位置<br>一次跑完</span>
+      <em>一次 0.223 元、0 失败；断网重跑只补没跑完的</em>
+    </div>
+  </div>
+
+  <h2>它解决三个具体问题</h2>
+
+  <h3>一、文案：把"写"变成"审"</h3>
+  <p>
+    30 款 × 3 个位置 = 90 条文案。人工要写一整天，产线实测 <strong>53 秒、0.223 元、0 失败</strong>。
+    重点不是快，是<strong>每一条的事实都必须来自商品资料</strong>——面料、克重、洗护写成什么，
+    模板里是空的，模型只能从表格里取。这是防编造的主要机制，不是靠叮嘱它"别乱写"。
+  </p>
+
+  <h3>二、客服：给依据，不给"大概"</h3>
+  <p>
+    买家问"165cm 50kg 穿什么码"，答案旁边并排列出<strong>依据原文</strong>，客服扫一眼就能判断对不对。
+    知识库里没有的（比如"支持花呗分期吗"），它会明确拒答并提示转人工，
+    <strong>不会编一个听起来合理的回答</strong>——答错一句，赔的是钱。
+  </p>
+
+  <h3>三、质量：机器先拦违规，人只看通不通顺</h3>
+  <p>
+    极限词、编造面料、每款各自的禁用宣称，机器先扫一遍。人复核的是机器判不了的部分：
+    前后矛盾、读着别扭。两件事分工明确，不互相代替。
+  </p>
+
+  <h2>实测数字（每一项都能从原始表复算）</h2>
+
+  <div class="scroll">
+  <table class="tbl">
+    <thead>
+      <tr><th>指标</th><th>结果</th><th>怎么算出来的</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>文案采纳率</td>
+        <td data-label="结果"><strong>98.3%</strong>（118 / 120）</td>
+        <td data-label="怎么算出来的">两人盲评，"直接用" + "小改"都算采纳；任一人判"不可用"则该条不计入</td>
+      </tr>
+      <tr>
+        <td>直接可用率</td>
+        <td data-label="结果"><strong>90.0%</strong>（108 / 120）</td>
+        <td data-label="怎么算出来的">同上，只算"直接用"的</td>
+      </tr>
+      <tr>
+        <td>硬合规</td>
+        <td data-label="结果"><strong>120 / 120</strong></td>
+        <td data-label="怎么算出来的">极限词 / 编造面料 / 禁用宣称 / 格式，四项扫描零命中</td>
+      </tr>
+      <tr>
+        <td>单条成本</td>
+        <td data-label="结果"><strong>0.00249 元</strong></td>
+        <td data-label="怎么算出来的">按 token 用量 × 单价算，含重试；一次全量回归 0.2989 元</td>
+      </tr>
+      <tr>
+        <td>客服问答</td>
+        <td data-label="结果"><strong>27 / 30</strong></td>
+        <td data-label="怎么算出来的">可答 20 题全对；语料里没有的 10 题，7 题正确拒答</td>
+      </tr>
+      <tr>
+        <td>知识库语料</td>
+        <td data-label="结果"><strong>4 份 / 90 块</strong></td>
+        <td data-label="怎么算出来的">40 条问答 + 10 条政策 + 6 张尺码表 + 30 款商品规格，按标题切块</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">语料从 2 份扩到 4 份后重跑 30 题，结果仍是 27/30，可答题最低置信度也没变。</p>
+
+  <h2>长什么样</h2>
+
+  <figure>
+    <img src="img/ui-query.webp" alt="客服查询台：左边是可以发给客户的回复，右边是依据原文" loading="lazy">
+    <figcaption>
+      <strong>客服查询台。</strong>左边是能直接复制发出去的回复，右边是这条答案依据的原文片段，逐条可核对。
+      引用对不上就别用这条答案——这句话就写在页面顶部。
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="img/ui-refuse.webp" alt="查不到时的样子：明确说知识库里没有，建议转人工" loading="lazy">
+    <figcaption>
+      <strong>查不到的时候。</strong>不猜、不圆场，直接告诉客服"知识库里没有这条依据，建议转人工确认"，
+      并把最相近的片段列出来、标明「未采用」。<strong>拒答是设计，不是故障。</strong>
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="img/ui-admin.webp" alt="知识库管理页：4 份文档、90 块、删除前先显示会连带删多少" loading="lazy">
+    <figcaption>
+      <strong>知识库管理。</strong>语料改错了要能撤。删一份文档前，先把"会连带删掉多少块、
+      删完还剩多少"算出来，再让人点两次确认——删了没有撤销。
+    </figcaption>
+  </figure>
+
+  <div class="two">
+    <figure>
+      <img src="img/product-knit.webp" alt="针织开衫商品图（自建样例）" loading="lazy">
+      <figcaption>自建样例商品图之一</figcaption>
+    </figure>
+    <figure>
+      <img src="img/product-coat.webp" alt="双面呢短外套商品图（自建样例）" loading="lazy">
+      <figcaption>自建样例商品图之二</figcaption>
+    </figure>
+  </div>
+
+  <h2>凭什么说这个数字是真的</h2>
+  <ul>
+    <li><strong>先定判定线，再跑。</strong>五条判据（硬合规、洗护自洽、结论有据、格式、不回归）
+        在跑之前就写死，跑完一条条对照，不是跑完再找角度解释。</li>
+    <li><strong>分母固定。</strong>采纳率的分母永远是最初那 120 条，不剔除、不抽样、不"取最好的一轮"。</li>
+    <li><strong>错的地方写下来。</strong>复盘里专门有一节叫「假设 vs 实际」，
+        5 条假设里<strong>有 3 条被数据推翻了</strong>，比如：
+        以为文案的毛病是"吹牛"，实际 12 条缺陷里只有 2 条是合规问题，其余是自相矛盾。</li>
+  </ul>
+
+  <div class="box warn">
+    <strong>这套东西的边界，先说清楚：</strong>
+    <ul style="margin:10px 0 0">
+      <li>商品、政策、尺码全部是<strong>自建样例</strong>，不对应任何真实商家。</li>
+      <li>文案评审是<strong>两个模型代理</strong>在盲评，不是真人；上线前要用真人校准。</li>
+      <li>运营数据（销量 / 退货 / 咨询频次）是<strong>模拟的</strong>，结构真、数字假，页面里逐项标了。</li>
+      <li>目前只在本机跑，<strong>没有部署</strong>；没有 CI，没有远程仓库。</li>
+      <li>知识库的检索质量还差一档——"只报款号"这类极短问题会被误判成"查不到"。</li>
+    </ul>
+  </div>
+
+  <hr>
+
+  <h2>源码</h2>
+  <p>
+    仓库地址：<span class="note">（待公开，本地 git，暂无远程）</span><br>
+    仓库里有：商品资产包、提示词、产线、评测集与报告、知识库、复盘矩阵、三份 SOP。
+    密钥、模型权重、原图都在仓库外，不进版本库。
+  </p>
+
+  <footer>
+    <p><strong>数据声明：</strong>本站所有商品（30 款 / 450 SKU）、图片、政策条款、尺码表均为自建样例，
+    不对应任何真实商家或商品；运营数据为模拟生成并已逐项标注。
+    文中数字取自项目内的评测报告与打分表，可复算。</p>
+  </footer>
+
+</div>
+</body>
+</html>
