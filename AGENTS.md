@@ -62,9 +62,9 @@ repo/
 ├─ prompts/       8 场景版本化提示词 + 变量表 + 负面清单 + CHANGELOG
 ├─ pipeline/      文案批量产线：CLI、export-map、并发与重试、成本记录
 ├─ eval/          评测集（40 款 × 3 场景）、盲评打分表、指标脚本、报告
-├─ cs-kb/         客服知识库：deploy（compose/env/bootstrap）、serve（本地向量服务）、evals（30 题）、app.py（演示页）、REPORT / MODELS
+├─ cs-kb/         客服知识库：deploy（compose/env/bootstrap）、serve（本地向量服务）、evals（30 题）、tools（ingest 灌库）、app.py（演示页）、REPORT / MODELS
 ├─ review/        周报与机会点矩阵：gen_mock.py（模拟数据，唯一允许编数字的地方）、aggregate.py（数字账）、data/、两份 md
-├─ sop/           三份 SOP，给不写代码的人看
+├─ sop/           三份 SOP + README（常见报错总表、真人验证记录表），给不写代码的人看
 └─ portfolio/     项目展示页 + img/（3–5 张压缩成品图）
 ```
 

@@ -3,46 +3,58 @@
 > 接手第一步：读 `../AGENTS.md` → `../STATUS.md` → 本文件。
 > 本文件只记"这一轮停在哪"，**滚动覆盖**；详细过程进 `phases/mN.md`。
 
-## 当前状态（2026-11-27，M7 已交付 → 等确认封口）
+## 当前状态（2026-11-27，M8 文档完成 → 门禁未过）
 
-- 阶段：**M7 交付完毕，未封口**（m0–m6 已封口）；下一步 M8 三份 SOP，等用户确认
+- 阶段：**M8 三份 SOP 写完，卡在"真人验证"上**（m0–m7 已封口，m8 待验）
 - 仓库：本地 git，无远端
 - **有三个东西正在本机跑着**（重启电脑就没了，见「怎么重新起来」）
 
 ## 刚做完
 
-- `review/weekly-review.md`：周报四节（动销/滞销、退货原因、咨询 TOP10、断码）
-- `review/opportunity-matrix.md`：五环节矩阵 + 逐条依据 + 敏感性 + **假设 vs 实际**（5 条，3 条不成立）
-- `review/README.md`：五维定义与打分锚 + **14 个模拟参数** + 周报模板 + 已知局限
-- `review/gen_mock.py`：模拟数据生成器，`seed = 20261127`
-- `review/aggregate.py`：**数字账**，一次打印两份文档的全部数字，逐表标【实测】/【模拟】
-- `review/data/`：`mock-sales.csv`（450 行）、`mock-returns.csv`（144 行）、`mock-cs.csv`（12 行）
-- `docs/phases/m7.md`
+- `sop/pipeline-sop.md`：六步流程 + 11 行报错表 + 「什么时候不该用」5 条，输出全是实测原文
+- `sop/kb-maintenance.md`：加 FAQ / 改政策 / 回归怎么读 / 灌错了怎么删
+- `sop/ai-redlines.md`：三条红线 + 10 项复核清单（只看 4 列）+ 3 条真实案例
+- `sop/README.md`：分工、模板、**常见报错总表**（四类）、**真人验证记录表**
+- `cs-kb/tools/ingest.py`：灌库脚本（自动登录 + 上传 + 轮询 ready），非技术人员的唯一入口
+- `docs/phases/m8.md`
+
+## 这一轮实测出来的三件事（都影响操作，别忘）
+
+**1. 回归会抖，27/30 自带 ±1 噪声。**
+复跑同一语料同一批题 → 26/30。差的是 #18「下单时能指定快递公司吗」：
+`confidence` 一模一样 0.6381，只是回答从「**不支持**在下单指定快递」改写成
+「不能在下单时直接指定快递公司。[1]」——意思一样，但判据是关键词命中。
+**不是知识库退化。** 复跑结果存在 `.scratch/results-30.rerun.csv`；
+`cs-kb/evals/results-30.csv` 已还原成封口时的 27/30。
+
+**2. 知识库只有"加"没有"删"，也没有"替换"。**
+`/api/v1/documents` 只有 GET / POST。同名文件内容一变 → 当成新文档加进去，旧块不替换
+（实测 3 份→4 份、54 块→57 块）。所以改语料的正确顺序是**先删旧、再灌新**。
+删只能动数据库，已验证 `ON DELETE CASCADE` 无残留（`DELETE 2` 后回到 2 份 / 52 块）。
+
+**3. `--fail-after` 要配 `--workers 1` 才触发。**
+4 个并发时三个任务同时通过计数检查，一次都不中断。
 
 ## 实测数字（别记错）
 
 ```
-文案终判   直接用 108 / 小改 10 / 不可用 2 → 采纳 98.3%、直接可用 90.0%
-缺陷       抽检 30 条翻出 12 条，机器覆盖 10，漏判 85 / 117 / 34
-断码       45/450 = 10.0%；S 20/90=22.2%、XXL 20/90=22.2%、XL 5/90=5.6%、M/L 全 0
-禁用词     抗菌 17/30=56.7%、免烫 15/30=50%、防水 6、永久抗皱 4；30/30 款至少一个
-干洗款     8 款，占销量 28.0%
-客服       可答 20/20、不可答 7/10 = 27/30；conf 可答 0.638–0.867、不可答 0.454–0.774
-矩阵       乘积 文案 20 / 尺码 20 / 政策 15 / 色差 8 / 滞销 4
+产线       2 款 1 场景 = 0.002768 元 / 1.1 秒；重跑本次调用 0、跳过 2、花费 0
+中断恢复   中断后本次调用 2、跳过 1、成功 3、0.002656 元
+知识库     52 块 = faq 41 + policy 11；2 份文档
+回归       30 题约 2 分钟、约 3 分钱；基线 27/30（可答 20/20 + 不可答 7/10）
 ```
 
-模拟（`seed 20261127`，**不是真数据**）：10,158 件 / 7,814 单 / GMV 426.2 万（吊牌价口径）/
-客单价 545 / 动销 86.2% / 退货率 15.8% / 咨询 1,010 次 / 滞销 7 款占库存 33.8%。
-
-## 复算命令
+## 复算 / 重跑命令
 
 ```powershell
 cd E:\projects\garment-ai-ops\repo
-E:\c\conda3\python.exe review\gen_mock.py     # 重生成三张表（逐字节相同）
-E:\c\conda3\python.exe review\aggregate.py    # 打印全部数字
+E:\c\conda3\python.exe -m pipeline run --limit 1 --scenes title --dry-run   # 不花钱
+E:\c\conda3\python.exe review\aggregate.py                                 # M7 全部数字
+E:\c\conda3\python.exe repo\cs-kb\tools\ingest.py --list                   # 库里有几份
+docker exec gk-postgres psql -U garment -d garment_qa -t -c "SELECT count(*) FROM chunks;"
 ```
 
-## 怎么重新起来（重启后按顺序，M8 不需要，M9 录屏要用）
+## 怎么重新起来（重启后按顺序）
 
 ```powershell
 cd E:\projects\garment-ai-ops
@@ -53,19 +65,18 @@ cd repo\cs-kb\deploy; docker compose up -d
 # 3) 演示页
 cd E:\projects\garment-ai-ops
 .\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\app.py --server.port 8501
-# 4) 复跑评测
-python repo\cs-kb\evals\run_eval.py
+# 4) 回归
+E:\c\conda3\python.exe repo\cs-kb\evals\run_eval.py
 ```
 
 停止：`docker compose stop`；**`down` 永远不加 `-v`**（会删 `gk_pgdata`，52 块语料就没了）。
 
 ## 未决事项（要问用户）
 
-1. **M7 是否确认封口**
-2. **下一步做什么**：M8 三份 SOP（推荐，M7 结论已是它的输入）/ M9 展示页
-3. **要不要开 rerank**：本地 bge-reranker 已就绪，但客户端要百炼原生协议，得写转换层；
-   开了能修掉 #23 / #26 两条真漏拒
-4. **04–08 五个提示词场景**要不要同步 v2 的硬约束（本次未评）
+1. **M8 门禁怎么办**：找人照 SOP 做一次（半小时）→ 可封口；或接受记为"未验证真人"往下走
+2. **M7 是否确认封口**
+3. **要不要开 rerank**：得写协议转换层；开了能修掉 #23 / #26 两条真漏拒
+4. **04–08 五个提示词场景**要不要同步 v2 硬约束（未评）
 5. 第二路可比模型（`TOOLS.md` §1）；真人盲评校准
 
 ## 已拍板、且已落地
@@ -77,3 +88,5 @@ python repo\cs-kb\evals\run_eval.py
 - 产线纯文本进，不喂图片
 - **矩阵优先级用乘积不用加权求和**；风险不参与排序，只管"要不要先设护栏"
 - **模拟数据三条硬规矩**：固定 seed、参数写死在脚本顶部、每行带 `模拟=是`
+- **改知识库语料一律"先删旧、再灌新"**（不删就新旧并存）
+- **真人验证不许自己填**：写 SOP 的人不能当那个"真人"
