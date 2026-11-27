@@ -82,6 +82,10 @@ services:
       REDIS_PORT: "6379"
     volumes:
       - gk_uploads:/app/uploads
+    # 镜像自带健康检查（探 127.0.0.1:8000/healthz），但 worker 不起 HTTP 服务，
+    # 继承下来会永远 unhealthy。这里显式关掉，别让它冒充"故障"。
+    healthcheck:
+      disable: true
     depends_on:
       postgres:
         condition: service_healthy
