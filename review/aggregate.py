@@ -104,7 +104,7 @@ def main():
     h("四、动销与滞销  【模拟】review/data/mock-sales.csv（seed 20261127）")
     sales = rows(D("review", "data", "mock-sales.csv"))
     units = sum(int(r["30天销量"]) for r in sales)
-    orders = units / UNITS_PER_ORDER
+    orders = round(units / UNITS_PER_ORDER)   # 取整，避免文档里 7,813 / 7,814 打架
     gmv = sum(int(r["30天销量"]) * int(r["吊牌价"]) for r in sales)
     active = sum(1 for r in sales if int(r["30天销量"]) > 0)
     print("30 天销量 %d 件 → 约 %d 单（件数 ÷ %.1f）" % (units, orders, UNITS_PER_ORDER))
@@ -127,7 +127,8 @@ def main():
     dead.sort(reverse=True)
     dead = [x for x in dead if x[0] > 12]
     print("\n滞销款（库存去化 > 12 个月）%d / %d：" % (len(dead), len(spu)))
-    print("  %-8s %-16s %-6s %-4s %6s %6s %6s" % ("款号", "名称", "品类", "季节", "月销件", "库存", "去化月"))
+    print("  %-8s %-16s %-6s %-4s %6s %6s %6s" %
+          ("款号", "名称", "品类", "季节", "月销件", "库存", "去化月"))
     for m, c in dead:
         p = spu[c]
         print("  %-8s %-16s %-6s %-4s %6d %6d %6.0f" %
@@ -137,6 +138,10 @@ def main():
     print("  滞销款库存合计 %d 件，占全部库存 %.1f%%" %
           (sum(per_stock[c] for _, c in dead),
            100.0 * sum(per_stock[c] for _, c in dead) / sum(per_stock.values())))
+    best = max(per_sold.items(), key=lambda kv: kv[1])
+    worst = min(per_sold.items(), key=lambda kv: kv[1])
+    print("  款月销最高 %s %d 件 / 最低 %s %d 件 = 差 %.0f 倍" %
+          (best[0], best[1], worst[0], worst[1], best[1] / max(worst[1], 1)))
 
     wash_by_units = Counter()
     for r in sales:
@@ -166,6 +171,15 @@ def main():
     for c in sorted(sold_by_cat, key=lambda c: -ret_by_cat[c] / max(sold_by_cat[c], 1)):
         o = sold_by_cat[c] / UNITS_PER_ORDER
         print("  %-6s %4d 退 / %4.0f 单 = %5.1f%%" % (c, ret_by_cat[c], o, 100.0 * ret_by_cat[c] / max(o, 1)))
+
+    size_by_cat = Counter()
+    for r in rets:
+        if r["原因"] == "尺码不合适":
+            size_by_cat[r["品类"]] += int(r["退货单数"])
+    print("\n「尺码不合适」占该品类退货的比例：")
+    for c in sorted(ret_by_cat, key=lambda c: -size_by_cat[c] / ret_by_cat[c]):
+        print("  %-6s %3d / %3d = %5.1f%%" %
+              (c, size_by_cat[c], ret_by_cat[c], 100.0 * size_by_cat[c] / ret_by_cat[c]))
 
     # ================================================== 六、客服咨询
     h("六、客服咨询 TOP10  【模拟】review/data/mock-cs.csv")
