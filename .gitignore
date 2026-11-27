@@ -18,3 +18,7 @@ out.xlsx
 
 # 注：assets\ 与 archive\ 在仓库之外，天然不进 git，无需在此排除。
 # 注：eval\ 与 catalog\ 下的 .csv/.xlsx 是证据，必须进 git，不要加进来。
+
+# Excel / Office 打开文件时生成的锁文件
+~\$*
+*.tmp
