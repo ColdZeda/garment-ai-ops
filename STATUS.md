@@ -1,10 +1,11 @@
 # STATUS
 
-> 更新于 2026-11-28。**项目已收尾：M0–M9 全部封口。** 滚动覆盖，不追加历史。目标：10 秒读完。
+> 更新于 2026-11-30。**项目已收尾：M0–M9 + M6b 全部封口。** 滚动覆盖，不追加历史。目标：10 秒读完。
 
 ## 现在在哪
 
-**M0–M9 全部封口，项目收尾。** 八个子项目交付完毕，GitHub + Gitee 双远端，展示页已上线。
+**M0–M9 全部封口 + M6b 补账封口，项目收尾。** 八个子项目交付完毕，GitHub + Gitee 双远端，展示页已上线。
+最后补的一次是 M6b：把本地精排真接上（之前只有 embedding），30 题 27/30 → **29/30**。
 
 - 仓库：`E:\projects\garment-ai-ops\repo`，远端 GitHub + Gitee 同步（看 `git log -1` 拿当前提交）
 - **展示页已上线**：`https://coldzeda.github.io/garment-ai-ops/`（Pages 从 `portfolio/` 发布，实测 200、4 张图全 200）
@@ -17,8 +18,8 @@
 - `sop/`：三份 SOP **已按 A 案重写**（双击入口 + 带红框截图），`sop/img/` 5 张，`mkimg.py` 可重生成；真人验证表**仍空着**
 - `portfolio/`：**展示页 `index.html` + 4 张压缩图**（33 KB + 196 KB，单文件零依赖、手机验过不塌）
 - 模型：文案 `deepseek-flash`；向量 `bge-m3`（:8088）、精排 `bge-reranker-v2-m3`（:8089）——**两个都在跑**（M6b）
-- 阶段记录：`docs/phases/` **m0–m9 全部封口**（m10 可选堆已砍）；
-  `plan-changes.md` D-001~**D-013**
+- 阶段记录：`docs/phases/` **m0–m9 + m6b 全部封口**（m10 可选堆已砍）；
+  `plan-changes.md` D-001~**D-014**
 
 ## 实测数字
 

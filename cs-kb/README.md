@@ -64,7 +64,8 @@
 | `deploy/docker-compose.yml` | `garment-kb` 项目：api 8081 / pg 55433 / redis 56380 |
 | `deploy/kb.env` | 非密钥配置（阈值、切分、限流都在这里；密钥在仓库外 `llm.env`） |
 | `deploy/bootstrap.py` | 建租户 + 管理员，**替代他的 `app.db.seed`** |
-| `serve/embed_server.py` | 本地 bge-m3 包成 OpenAI 兼容 `/v1/embeddings` |
+| `serve/embed_server.py` | 本地 bge-m3 包成 OpenAI 兼容 `/v1/embeddings`（:8088） |
+| `serve/rerank_server.py` | 本地 bge-reranker-v2-m3 包成**百炼 DashScope 形状**（:8089），协议见 `MODELS.md` |
 | `tools/ingest.py` | 命令行灌库（自动登录 + 上传 + 等 ready），脚本用 |
 | `corpus/build.py` | **从 `catalog/` 的 CSV 生成可灌的 markdown**（尺码表 / 商品资料） |
 | `corpus/kb-size-chart.md` | 生成物：6 个品类各一节 → 7 块 |
@@ -156,6 +157,7 @@
 
 ```powershell
 .\.venv-embed\Scripts\python.exe repo\cs-kb\serve\embed_server.py --port 8088   # 向量服务
+.\.venv-embed\Scripts\python.exe repo\cs-kb\serve\rerank_server.py --port 8089  # 精排服务（M6b）
 cd repo\cs-kb\deploy; docker compose up -d                                       # 服务栈
 .\.venv-embed\Scripts\streamlit.exe run repo\cs-kb\app.py --server.port 8501 --server.address 127.0.0.1
 ```
