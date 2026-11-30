@@ -425,7 +425,7 @@
         <li class="src"><span class="t">4 份语料</span><span class="d">FAQ / 政策<br>尺码表 / 商品规格</span></li>
         <li><span class="t">切块入库</span><span class="d">按标题切，带面包屑<br>共 90 块</span></li>
         <li><span class="t">检索 + 重排</span><span class="d">本机 bge-m3 向量化<br>再重排，0 元/次</span></li>
-        <li class="gate"><span class="t">阈值判定</span><span class="d">置信度 ≥ 0.60<br>否则拒答</span></li>
+        <li class="gate"><span class="t">阈值判定</span><span class="d">置信度 ≥ 0.20<br>否则拒答</span></li>
         <li class="out"><span class="t">答 / 拒答</span><span class="d">答就带原文<br>拒就给转人工</span></li>
       </ol>
     </div>
@@ -545,7 +545,7 @@
     <div class="n">客服提问<small>一句话就够</small></div>
     <div class="n">检索召回 5 块<small>向量相似度</small></div>
     <div class="n">重排打分<small>再算一次相关度</small></div>
-    <div class="n dash">置信度 ≥ 0.60 ?<small>阈值卡在环境变量里</small></div>
+    <div class="n dash">置信度 ≥ 0.20 ?<small>阈值卡在环境变量里</small></div>
   </div>
 
   <div class="judge">
@@ -609,7 +609,7 @@
       （Python + FastAPI + pgvector）。这里没有重写引擎，集中做它没有的那三件事：</p>
     <ul>
       <li><b>语料</b> 4 份 90 块，从商品表和政策文档生成，改一个字就能重灌</li>
-      <li><b>评测口径</b> 30 题 + 阈值标定，0.60 这条线是一题一题扫出来的</li>
+      <li><b>评测口径</b> 30 题 + 阈值标定，这条线是一题一题扫出来的</li>
       <li><b>工作台三页</b> 查询台 / 纠错审批 / 知识库管理，直接连库</li>
     </ul>
     <p class="note">两边各跑各的容器、各用各的库和卷，不动原项目的任何东西。</p>
@@ -723,8 +723,8 @@
         <tr><td>单条文案成本</td><td>0.00249 元</td><td>token 用量 × 单价，含重试</td></tr>
         <tr><td>一次全量回归</td><td>0.2989 元 / 120 条</td><td>同上口径，M5 那轮</td></tr>
         <tr><td>90 条一轮</td><td>27.8 秒 · 0.223 元</td><td>实测计时，不是按限速推算；同一批另一次跑 52.8 秒，差异在网络，两次都 0 失败</td></tr>
-        <tr><td>客服问答</td><td>27 / 30</td><td>可答 20 题全对；语料里没有的 10 题，7 题正确拒答</td></tr>
-        <tr><td>向量化 / 精排</td><td>28 ms · 0 元</td><td>本机 bge-m3 与 bge-reranker-v2-m3，批量 571 条/秒；不调用任何外部向量服务</td></tr>
+        <tr><td>客服问答</td><td>29 / 30</td><td>可答 20 题全对；语料里没有的 10 题，9 题正确拒答</td></tr>
+        <tr><td>向量化 / 精排</td><td>28 ms · 1.5 s · 0 元</td><td>本机 bge-m3 向量化 28 ms/条（批量 571 条/秒）；本机 bge-reranker 一次检索（13–14 块）1.4–1.9 s；两步都不调外部服务</td></tr>
         <tr><td>知识库语料</td><td>4 份 / 90 块</td><td>40 条问答 + 10 条政策 + 6 张尺码表 + 30 款商品规格，按标题切块</td></tr>
         <tr><td>复盘数据</td><td>模拟</td><td>销量 / 退货 / 咨询频次为模拟生成，逐行标了「模拟=是」；可替代度那一列全部来自实测通过率</td></tr>
       </tbody>
@@ -741,7 +741,7 @@
 
   <ul class="limits">
     <li class="hot"><span class="m">检索</span><div><b>极短问题会被误判成「查不到」。</b>
-      只报四位数款号时，检索命中了正确的块，但置信度过不了 0.60 这条线。
+      只报四位数款号时，检索命中了正确的块，但置信度过不了阈值。
       下一步给款号加一条精确匹配分支，命中就直接给答案、绕过阈值。</div></li>
     <li><span class="m">复核</span><div><b>真人复核这一步还没做。</b>
       文案评测现在由两个模型评审代理盲评。上线前要用真人按同一套判据校准一遍，

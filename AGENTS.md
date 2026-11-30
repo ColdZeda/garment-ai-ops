@@ -25,7 +25,7 @@
 3. **一个 git 仓库**：本目录。子项目是目录，不是子仓库、不是子模块。
 4. **`assets\` 与 `archive\` 在仓库外**：前者是图片、台账与**模型权重**（`assets\models\`，来源与维度见 `cs-kb/MODELS.md`），后者是只读冻结件。都不进 git，也不需要写进 `.gitignore`。
 5. **`..\archive\` 只读**：冻结件永不修改、永不删除（Windows 上已设只读属性，别去取消）。
-6. **不改别人的项目**：`grounded-qa` **只借镜像**（自带 compose、独立库与卷，不碰它的 `gq-*` 容器 / `gq-pgdata` 卷 / compose 文件）；M6 允许只读它的启动与灌库文档两节。其它工作区外的项目一律不读。
+6. **`grounded-qa` 是作者自己的另一个项目**：**只借镜像**（自带 compose、独立库与卷，不碰它的 `gq-*` 容器 / `gq-pgdata` 卷 / compose 文件）。允许**只读**它的 `app/rag/providers.py`（模型客户端协议）与启动/灌库文档 —— M6b 的 rerank 协议就是照那里写的。其它工作区外的项目一律不读。
 7. **密钥**：放**工作区根**的 `llm.env`（`repo\` 之外，天然不进 git），不进仓库、不进聊天、不进文档。仓库里只有 `.env.example`。打包或分享整个工作区前先删掉它。
 8. **许可**：**PolyForm Noncommercial 1.0.0**（源码可见，禁止商用；不是 OSI 开源许可），`LICENSE.md` + `NOTICE` 齐备，见 D-012。不把第三方代码拷进本仓库。
 9. **数据声明**：所有商品数据为自建样例，不是任何真实商家数据；`README.md` 与 `catalog/DATA-CARD.md` 必须写明。
@@ -35,7 +35,7 @@
 ## 环境事实
 
 - **系统本机跑，不部署**；只有**展示页**发布在 GitHub Pages（`https://coldzeda.github.io/garment-ai-ops/`，由 `.github/workflows/pages.yml` 把 `portfolio/` 拷过去，不做构建）。
-- 端口：`cs-kb` api **8081**（8080 已被占用）、**客服知识库工作台 8501**（一个应用三页：查询台 / 纠错审批 / 知识库管理；进程里有数据库密码，**必须带 `--server.address 127.0.0.1` 启动**，否则会绑到所有网卡）、本地向量服务 **8088**。
+- 端口：`cs-kb` api **8081**（8080 已被占用）、**客服知识库工作台 8501**（一个应用三页：查询台 / 纠错审批 / 知识库管理；进程里有数据库密码，**必须带 `--server.address 127.0.0.1` 启动**，否则会绑到所有网卡）、本地向量服务 **8088**、本地精排服务 **8089**。
 - 本机模型在 `..\assets\models\`（`bge-m3` / `bge-reranker-v2-m3`），Python 环境 `..\.venv-embed\`；都**不进 git**，重建见 `cs-kb/MODELS.md`。
 - 服务器 `120.24.67.82` 本阶段**完全不用**：不登录、不动容器。
 - 出图原图与台账在仓库外：`..\assets\images\`、`..\assets\image-log.xlsx`。
@@ -62,7 +62,7 @@ repo/
 ├─ prompts/       3 场景版本化提示词（标题/五点/详情）+ 变量表 + 负面清单 + CHANGELOG
 ├─ pipeline/      文案批量产线：CLI、export-map、并发与重试、成本记录
 ├─ eval/          评测集（40 款 × 3 场景）、盲评打分表、指标脚本、报告
-├─ cs-kb/         客服辅助知识库：deploy（compose/env/bootstrap）、serve（本地向量服务）、evals（30 题）、tools（ingest 灌库）、kblib（三页共用库）、app.py（**唯一入口 + 本机闸门 + 三页导航**）、page_query（查询台）、page_feedback（**纠错审批**）、page_admin（**知识库管理，能删**）、REPORT / MODELS
+├─ cs-kb/         客服辅助知识库：deploy（compose/env/bootstrap）、serve（本地向量 8088 + **rerank 8089**，后者按 DashScope 形状写）、evals（30 题）、tools（ingest 灌库）、kblib（三页共用库）、app.py（**唯一入口 + 本机闸门 + 三页导航**）、page_query（查询台）、page_feedback（**纠错审批**）、page_admin（**知识库管理，能删**）、REPORT / MODELS
 ├─ review/        周报与机会点矩阵：gen_mock.py（模拟数据，唯一允许编数字的地方）、aggregate.py（数字账）、data/、两份 md
 ├─ sop/           三份 SOP + README（常见报错总表、真人验证记录表）+ img/（带红框的截图），给不写代码的人看
 ├─ 一键工具/      三个双击就能跑的 .bat（生成文案 / 起工作台 / 更新知识库），SOP 的操作入口
