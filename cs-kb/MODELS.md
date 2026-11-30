@@ -86,7 +86,7 @@ python -c "from huggingface_hub import hf_hub_download as d; print(d('BAAI/bge-m
 | bge-m3 显存峰值 | 1137 MB |
 | bge-reranker 加载 | **6.5 s**（M6b 实测） |
 | bge-reranker 8 条短文本 | 69 – 171 ms（暖机后） |
-| bge-reranker 一次真实检索（13–14 块 × 约 500 字） | **1.4 – 1.9 s** |
+| bge-reranker 一次真实检索（13–14 块 × 约 500 字） | **中位 1.5 s**（p90 2.1 s，最长 3.1 s，70 次调用实测） |
 | bge-reranker 显存 | **2166 MB**（fp32） |
 
 **同时常驻约 3.3 GB**（1137 + 2166），4 GB 卡正好放得下，没有余量再放大模型。
