@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
+  <title>服装电商 AI 内容产线 · 蔡正达</title>
+  <meta name="description" content="查看服装商品资料如何生成上新文案，核对双模型评审与客服拒答的逐条结果。">
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="showcase.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#workflow">跳到产线流程</a>
+<header class="site-header wrap">
+  <a class="brand" href="#top" aria-label="回到页首"><span class="weave" aria-hidden="true"></span>garment<span class="brand-tail">/ ai ops</span></a>
+  <nav aria-label="项目导航">
+    <a href="#workflow">产线流程</a><a href="#screens">运行界面</a><a href="#samples">商品样例</a><a class="source-nav" href="https://github.com/ColdZeda/garment-ai-ops">源码 ↗</a>
+  </nav>
+</header>
+<main id="top" class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-copy">
+      <p class="byline">蔡正达 <span>/</span> AI 应用开发作品</p>
+      <h1 id="title">服装电商<br><span>AI 内容产线</span></h1>
+      <p class="lede">上新时，运营把商品表交给产线，在 Excel 里核对每款衣服的标题、卖点和详情。买家来问尺码或运费时，客服在工作台里查资料，对照原文后再回复。</p>
+      <div class="hero-actions"><a class="primary" href="#workflow">看产线怎么跑 ↓</a><a class="ghost" href="#screens">看运行界面 ↘</a></div>
+    </div>
+    <figure class="hero-image"><img src="img/KA-2601.webp" alt="燕麦白落肩针织开衫的自建商品样图" fetchpriority="high"><figcaption><span>KA-2601</span> 燕麦白落肩针织开衫</figcaption></figure>
+  </section>
+  <section class="section process" id="workflow" aria-labelledby="workflow-title">
+    <div class="section-heading"><div><p class="kicker">产线流程</p><h2 id="workflow-title">一款衣服，从上新到客服答疑</h2></div></div>
+    <article class="lane copy-lane">
+      <header class="lane-head"><h3>上新文案</h3><p>把商品表里的事实写成三种文案，交给运营复核。</p><a class="lane-link" href="#screens" data-open-screen="excel">看 Excel 汇总 ↘</a></header>
+      <ol class="flow-stops">
+        <li><b>准备商品表</b><span>30 款、450 个 SKU。每款用 14 个字段记录面料、克重、洗护等资料。</span></li>
+        <li><b>填入写作模板</b><span>标题、五点卖点、详情各用一套模板，事实字段从当前款号取值。</span></li>
+        <li><b>批量生成</b><span>按款并发运行，记录用量和成本。续跑时跳过已保存且输入一致的成功项。</span></li>
+        <li><b>导出 Excel</b><span>30 款生成 90 条。汇总页核对失败数和费用，文案页可回查对应商品。</span></li>
+        <li><b>上架前复核</b><span>检查极限词、面料、禁用宣称和格式。复核人再对照原表抽查洗护等事实。</span></li>
+      </ol>
+    </article>
+    <article class="lane kb-lane">
+      <header class="lane-head"><h3>客服知识库</h3><p>先找资料，再判断现有依据够不够回答。</p><a class="lane-link" href="#screens" data-open-screen="query">看客服查询台 ↘</a></header>
+      <ol class="flow-stops">
+        <li><b>收集四份资料</b><span>常见问答、店铺政策、尺码表和商品规格，共用上新的商品事实。</span></li>
+        <li><b>按标题拆分</b><span>整理为 90 个可检索片段。每段保留文档和小节名，方便查原文。</span></li>
+        <li><b>查找并重排</b><span>收到提问后，先按语义找候选，再在本机按相关程度重新排序。</span></li>
+        <li><b>判断依据</b><span>本地精排以 0.20 为阈值。证据低于阈值时，系统进入拒答分支。</span></li>
+        <li><b>客服核对</b><span>有依据时并排显示回复与原文。依据不足时标出未采用片段，建议转人工。</span></li>
+      </ol>
+    </article>
+    <div class="flow-checks"><span>如何验收</span><a href="#quality">120 条文案盲评 ↘</a><a href="#support">30 道客服回归题 ↘</a><a href="#delivery">运营操作与复盘 ↘</a></div>
+  </section>
+  <section class="section" id="screens" aria-labelledby="screens-title">
+    <div class="section-heading"><div><p class="kicker">运行界面</p><h2 id="screens-title">运营和客服实际看到什么</h2></div><p>从一次查询、一次批量上新，到修正一条资料。点选操作可以查看当时的运行截图。</p></div>
+    <div class="screen-tabs" aria-label="选择运行截图">
+      <a href="#screen-query" data-screen-choice="query">查询与引用</a>
+      <a href="#screen-refuse" data-screen-choice="refuse">证据不足</a>
+      <a href="#screen-batch" data-screen-choice="batch">批量运行</a>
+      <a href="#screen-excel" data-screen-choice="excel">Excel 汇总</a>
+      <a href="#screen-feedback" data-screen-choice="feedback">纠错审批</a>
+      <a href="#screen-admin" data-screen-choice="admin">知识库管理</a>
+    </div>
+    <div class="screen-gallery">
+        <article id="screen-query" class="screen-card" data-screen-panel="query">
+          <figure><a class="zoom-shot" href="img/ui-query.webp" data-zoom aria-label="放大查询与引用运行截图"><img src="img/ui-query.webp" alt="查询与引用的真实界面。对照问题、尺码建议和引用的小节，确认它们对应同一件事。" width="1140" height="865" loading="lazy"></a></figure>
+          <div class="screen-notes"><p class="kicker">客服查询台</p><h3>左看回复，右核原文</h3><p>客服输入买家的问题，左栏给出拟回复，右栏并列展示命中的资料片段。核对引用与问题相符后，客服可以复制回复。</p><p class="readout">对照问题、尺码建议和引用的小节，确认它们对应同一件事。</p><a class="text-link" href="img/ui-query.webp" data-zoom>放大原图 ⤢</a></div>
+        </article>
+        <article id="screen-refuse" class="screen-card" data-screen-panel="refuse">
+          <figure><a class="zoom-shot" href="img/ui-refuse.webp" data-zoom aria-label="放大证据不足运行截图"><img src="img/ui-refuse.webp" alt="证据不足的真实界面。留意拒答提示，以及它下面被标为未采用的候选资料。" width="1140" height="865" loading="lazy"></a></figure>
+          <div class="screen-notes"><p class="kicker">客服查询台</p><h3>缺少依据时，提示转人工</h3><p>同一个查询台切换到拒答状态。页面给出可转发的说明，把相近片段单列为未采用，方便客服判断下一步。</p><p class="readout">留意拒答提示，以及它下面被标为未采用的候选资料。</p><a class="text-link" href="img/ui-refuse.webp" data-zoom>放大原图 ⤢</a></div>
+        </article>
+        <article id="screen-batch" class="screen-card" data-screen-panel="batch">
+          <figure><a class="zoom-shot" href="img/ui-batch.webp" data-zoom aria-label="放大批量运行运行截图"><img src="img/ui-batch.webp" alt="批量运行的真实界面。本次失败为 0，生成的表格可以交给复核人。" width="1110" height="620" loading="lazy"></a></figure>
+          <div class="screen-notes"><p class="kicker">上新文案</p><h3>运行结束后，先看失败数</h3><p>运营双击生成脚本。窗口列出任务总数、当次调用和失败数，末尾给出文案工作簿的位置。</p><p class="readout">本次失败为 0，生成的表格可以交给复核人。</p><a class="text-link" href="img/ui-batch.webp" data-zoom>放大原图 ⤢</a></div>
+        </article>
+        <article id="screen-excel" class="screen-card" data-screen-panel="excel">
+          <figure><a class="zoom-shot" href="img/ui-excel.webp" data-zoom aria-label="放大Excel 汇总运行截图"><img src="img/ui-excel.webp" alt="Excel 汇总的真实界面。红框标出失败数。下方保留估算费用、用量和总用时。" width="736" height="354" loading="lazy"></a></figure>
+          <div class="screen-notes"><p class="kicker">上新文案</p><h3>核对本批 90 条的交付记录</h3><p>同一份工作簿分为文案、汇总、按场景三个工作表。打开汇总即可核对本批生成了多少、花了多少钱和多久。</p><p class="readout">红框标出失败数。下方保留估算费用、用量和总用时。</p><a class="text-link" href="img/ui-excel.webp" data-zoom>放大原图 ⤢</a></div>
+        </article>
+        <article id="screen-feedback" class="screen-card" data-screen-panel="feedback">
+          <figure><a class="zoom-shot" href="img/ui-feedback.webp" data-zoom aria-label="放大纠错审批运行截图"><img src="img/ui-feedback.webp" alt="纠错审批的真实界面。采纳后仍须修改资料、重新导入，并重跑回归题。" width="1080" height="532" loading="lazy"></a></figure>
+          <div class="screen-notes"><p class="kicker">知识维护</p><h3>把客服发现的问题交给维护人</h3><p>客服可以标记有问题的回复。维护人复核后采纳或忽略，采纳项可导出为 FAQ 草稿。</p><p class="readout">采纳后仍须修改资料、重新导入，并重跑回归题。</p><a class="text-link" href="img/ui-feedback.webp" data-zoom>放大原图 ⤢</a></div>
+        </article>
+        <article id="screen-admin" class="screen-card" data-screen-panel="admin">
+          <figure><a class="zoom-shot" href="img/ui-admin.webp" data-zoom aria-label="放大知识库管理运行截图"><img src="img/ui-admin.webp" alt="知识库管理的真实界面。清单共 4 份、90 块。删除前可查看受影响的片段数量。" width="1140" height="545" loading="lazy"></a></figure>
+          <div class="screen-notes"><p class="kicker">知识维护</p><h3>更新资料后，核对片段数</h3><p>管理页列出已入库的文档和切块数。更新后核对常见问答 41 块、政策 11 块、尺码 7 块及商品 31 块。</p><p class="readout">清单共 4 份、90 块。删除前可查看受影响的片段数量。</p><a class="text-link" href="img/ui-admin.webp" data-zoom>放大原图 ⤢</a></div>
+        </article>
+    </div>
+  </section>
+  <dialog id="image-viewer" aria-labelledby="viewer-title"><header><strong id="viewer-title">运行截图</strong><form method="dialog"><button aria-label="关闭大图" type="submit">关闭 ×</button></form></header><div class="viewer-body"><img id="viewer-image" alt=""></div></dialog>
+  <section class="section" id="samples" aria-labelledby="sample-title">
+    <div class="section-heading"><div><p class="kicker">商品样例</p><h2 id="sample-title">从商品表到上新文案</h2></div><p>选一款衣服，对照输入字段、生成原文与该条评审结论。</p></div>
+    <div class="picks" role="group" aria-label="选择商品"><button type="button" data-product="0" aria-pressed="true"><i class="swatch oat"></i>燕麦白开衫</button><button type="button" data-product="1" aria-pressed="false"><i class="swatch blue"></i>雾蓝开衫</button><button type="button" data-product="2" aria-pressed="false"><i class="swatch ivory"></i>米白外套 <small>含退回样例</small></button></div>
+    <div class="workbench"><div class="sample-photo"><img id="product-img" src="img/KA-2601.webp" alt="燕麦白落肩针织开衫"><span id="product-code">KA-2601</span></div><div class="facts"><p class="kicker">输入 · 商品表</p><h3 id="product-name">燕麦白落肩针织开衫</h3><dl id="facts"></dl></div>
+      <div class="output"><p class="kicker">输出 · 生成原文</p><div class="scenes" role="group" aria-label="选择文案场景"><button data-scene="标题" aria-pressed="true">标题</button><button data-scene="五点" aria-pressed="false">五点卖点</button><button data-scene="详情" aria-pressed="false">详情</button></div><div id="sample-result" aria-live="polite" aria-atomic="true"><div id="copy"></div><details id="more-copy" hidden><summary>展开完整详情</summary><div id="rest"></div></details><div class="verdict"><span id="grade"></span><span id="record"></span></div><p id="note"></p></div></div>
+    </div><div class="source-line">商品与图片均为自建样例，展示文案取自 v1 固定评测集。<a href="https://github.com/ColdZeda/garment-ai-ops/blob/main/eval/review-items.txt">查看 120 条原文 ↗</a></div>
+    <noscript><p>查看样例全文与逐条结果，请打开上方原文链接和下方评审明细。</p></noscript>
+  </section>
+  <section class="section" id="quality" aria-labelledby="quality-title"><div class="section-heading"><div><p class="kicker">质量评测</p><h2 id="quality-title">120 条文案，哪些能用？</h2></div><p>30 款基础商品与 10 款挑战商品，各生成标题、五点卖点和详情。两位模型评审独立打分。</p></div>
+    <div class="quality-grid"><article class="distribution"><p class="kicker">固定评测集 · v1</p><h3><b>90%</b> 直接可用</h3><div class="meter" aria-hidden="true"><i></i><i></i><i></i></div><ul class="legend"><li><i></i>直接用 <b>108</b></li><li><i></i>小改 <b>10</b></li><li><i></i>不可用 <b>2</b></li></ul><p>计入小改共 118/120。硬规则扫描通过 120/120，仍有 2 条因洗护描述冲突被退回。</p><details><summary>查看盲评与归一口径</summary><p>对五点卖点剥离上刊时会移除的内部依据标注。评审 B 的 40 条格式性判定据此归一，另有 3 条保留单独裁决理由。该比例描述离线样本评审。</p></details><a class="text-link" href="https://github.com/ColdZeda/garment-ai-ops/blob/main/eval/review-merged.csv">逐条评审明细 ↗</a></article>
+    <article class="batch"><p class="kicker">批量生成 · 独立运行记录</p><h3>90 条上新文案</h3><dl><div><dt>两次实测</dt><dd>27.8 秒 / 52.8 秒</dd></div><div><dt>单批估算</dt><dd>约 ¥0.223</dd></div><div><dt>失败记录</dt><dd>两次均为 0 条</dd></div></dl><p>生成费用按模型报告的 token 用量和配置单价估算。两次用时均来自实际生成记录。</p><a class="text-link" href="https://github.com/ColdZeda/garment-ai-ops/blob/main/docs/handoff.md">批次记录 ↗</a></article></div>
+  </section>
+  <section class="section" id="support" aria-labelledby="support-title"><div class="section-heading"><div><p class="kicker">客服知识库</p><h2 id="support-title">该回答，还是该拒答？</h2></div><p>复用 grounded-qa 引擎，为本地 BGE 向量与精排模型编写服务适配层。可答题通过 20/20，不可答题正确拒答 9/10。</p></div>
+    <div class="decision-bar"><div><strong>这道题的依据够吗？</strong><p>本地模型先把问题转成向量，再为候选资料逐段打分。实测单条问句向量化约 28 毫秒，一次检索的精排耗时中位数约 1.5 秒。</p></div><div><b>精排分 ≥ 0.20</b><span>生成回复，附可核对的原文</span></div><div><b>精排分 &lt; 0.20</b><span>拒答，建议客服转人工</span></div></div>
+    <p class="score-note">0.20 根据这套本地模型与试题标定。精排服务不可用时，系统回退到向量相似度，改用 0.60 阈值。</p>
+    <div class="qa-box"><div class="qa-choices" role="group" aria-label="选择回归问题"><button data-q="0" aria-pressed="true"><small>有依据</small>偏远地区运费怎么算？<span>↗</span></button><button data-q="1" aria-pressed="false"><small>正确拒答</small>能按尺寸定制吗？<span>↗</span></button><button data-q="2" aria-pressed="false"><small>漏拒反例</small>我的快递单号是多少？<span>↗</span></button></div><article class="qa-result" aria-live="polite"><p class="kicker" id="qa-status"></p><h3 id="question"></h3><blockquote id="answer"></blockquote><p class="qa-reason" id="reason"></p><p class="qa-source" id="qa-source"></p><a class="text-link" href="https://github.com/ColdZeda/garment-ai-ops/blob/main/cs-kb/evals/results-30.csv">30 题回归明细 ↗</a></article></div>
+  </section>
+  <section class="section delivery" id="delivery"><div><p class="kicker">运营交付</p><h2>交到运营手里</h2><p>Streamlit 工作台提供客服查询、纠错审批和知识库管理。三份 SOP 和 Windows 启动脚本记录日常操作。</p><a class="text-link" href="https://github.com/ColdZeda/garment-ai-ops/tree/main/sop">查看操作手册 ↗</a></div><div><p class="kicker">复盘与取舍</p><h3>文案先行，尺码建议留人复核</h3><p>用模拟销量、退货和咨询数据衡量痛点，再用实测通过率评估自动化空间。文案与尺码咨询并列首位，尺码答错的代价更高，需要人工复核。</p><a class="text-link" href="https://github.com/ColdZeda/garment-ai-ops/blob/main/review/opportunity-matrix.md">查看优先级矩阵 ↗</a></div></section>
+</main>
+<footer class="wrap project-footer" id="footer">
+  <p><strong>数据声明。</strong>30 款商品（450 个 SKU）、商品图、政策条款和尺码表均为自建样例。销量、退货及咨询频次为模拟数据，已在原表中标注。评测结果可按项目报告和逐条记录复算。</p>
+  <p><strong>评测口径。</strong>两位模型评审分别盲评全部 120 条文案。按上架格式统一评分后，另有 3 条单独裁决。“直接可用”和“含小改可用”均以这 120 条为分母。</p>
+  <p><strong>源码。</strong><a href="https://github.com/ColdZeda/garment-ai-ops">GitHub</a> · <a href="https://gitee.com/ColdZeda/garment-ai-ops">Gitee</a></p>
+  <div class="footer-nav"><a href="#top">回到页首 ↑</a></div>
+</footer>
+</body>
+</html>
