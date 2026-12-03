@@ -34,7 +34,7 @@
 
 ## 环境事实
 
-- **系统本机跑，不部署**；只有**展示页**发布在 GitHub Pages（`https://coldzeda.github.io/garment-ai-ops/`，由 `.github/workflows/pages.yml` 把 `portfolio/` 拷过去，不做构建）。
+- **系统本机跑，不部署**；只有**展示页**发布在 GitHub Pages（`https://coldzeda.github.io/garment-ai-ops/`，从 `gh-pages` 分支根目录发布，工作稿在仓库外的 `../showcase-preview/`）。
 - 端口：`cs-kb` api **8081**（8080 已被占用）、**客服知识库工作台 8501**（一个应用三页：查询台 / 纠错审批 / 知识库管理；进程里有数据库密码，**必须带 `--server.address 127.0.0.1` 启动**，否则会绑到所有网卡）、本地向量服务 **8088**、本地精排服务 **8089**。
 - 本机模型在 `..\assets\models\`（`bge-m3` / `bge-reranker-v2-m3`），Python 环境 `..\.venv-embed\`；都**不进 git**，重建见 `cs-kb/MODELS.md`。
 - 服务器 `120.24.67.82` 本阶段**完全不用**：不登录、不动容器。
@@ -66,7 +66,7 @@ repo/
 ├─ review/        周报与机会点矩阵：gen_mock.py（模拟数据，唯一允许编数字的地方）、aggregate.py（数字账）、data/、两份 md
 ├─ sop/           三份 SOP + README（常见报错总表、真人验证记录表）+ img/（带红框的截图），给不写代码的人看
 ├─ 一键工具/      三个双击就能跑的 .bat（生成文案 / 起工作台 / 更新知识库），SOP 的操作入口
-└─ portfolio/     项目展示页：index.html（单文件零依赖、窄屏自适应）+ img/（4 张压缩 WebP）+ mkimg.py
+
 ```
 
 > 只写到目录级。过期的地图比没有更糟 —— 结构变了先改这里，再开工。

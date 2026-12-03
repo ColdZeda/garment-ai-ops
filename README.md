@@ -35,7 +35,7 @@
 | [`review/`](review/) | 周报与机会点矩阵 |
 | [`sop/`](sop/) | 三份 SOP（含带红框的截图） |
 | [`一键工具/`](一键工具/) | 三个双击就能跑的 `.bat` |
-| [`portfolio/`](portfolio/) | 项目展示页（单文件静态页） |
+| [项目展示页](https://coldzeda.github.io/garment-ai-ops/) | 静态站点，发布在 `gh-pages` 分支 |
 | [`docs/`](docs/) | 计划、修订、阶段记录、接续点 |
 
 ## 怎么跑起来

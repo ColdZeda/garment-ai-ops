@@ -8,7 +8,7 @@
 最后补的一次是 M6b：把本地精排真接上（之前只有 embedding），30 题 27/30 → **29/30**。
 
 - 仓库：`E:\projects\garment-ai-ops\repo`，远端 GitHub + Gitee 同步（看 `git log -1` 拿当前提交）
-- **展示页已上线**：`https://coldzeda.github.io/garment-ai-ops/`（Pages 从 `portfolio/` 发布，实测 200、4 张图全 200）
+- **展示页已上线**：`https://coldzeda.github.io/garment-ai-ops/`（发布来源：`gh-pages` 分支根目录）
 - `catalog/` 七文件 + 60 张图；**`prompts/` 只剩 3 场景**（标题/五点/详情，D-009 删了 04–08）
 - `pipeline/` 可跑（3 场景）；`eval/` 120 条两臂
 - `cs-kb/`：**90 块语料 / 4 份文档**（FAQ 41 + 政策 11 + 尺码表 7 + 商品 31）、30 题 **29/30**、
@@ -16,7 +16,7 @@
   **一个应用三页**（8501）：客服查询台 / 纠错审批 / 知识库管理
 - `review/`：周报 + 机会点矩阵 + 模拟数据生成器 + 数字账
 - `sop/`：三份 SOP **已按 A 案重写**（双击入口 + 带红框截图），`sop/img/` 5 张，`mkimg.py` 可重生成；真人验证表**仍空着**
-- `portfolio/`：**展示页 `index.html` + 4 张压缩图**（33 KB + 196 KB，单文件零依赖、手机验过不塌）
+- 展示页：在仓库外的 `../showcase-preview/` 编辑，发布 HTML、CSS、JS 和 `img/` 到 `gh-pages`。
 - 模型：文案 `deepseek-flash`；向量 `bge-m3`（:8088）、精排 `bge-reranker-v2-m3`（:8089）——**两个都在跑**（M6b）
 - 阶段记录：`docs/phases/` **m0–m9 + m6b 全部封口**（m10 可选堆已砍）；
   `plan-changes.md` D-001~**D-014**
